@@ -39,9 +39,9 @@ export default async function ChapitrePage({ params, searchParams }: PageProps<"
   };
   const badge = (n: number) =>
     n === 0 ? (
-      <span className="rounded-lg bg-[#EDE8DF] px-2 py-1 text-xs font-semibold text-[#6B6257]">Non révélé</span>
+      <span className="rounded-lg bg-[#EFE4D0] px-2 py-1 text-xs font-semibold text-[#6E5A50]">Non révélé</span>
     ) : n >= total ? (
-      <span className="rounded-lg bg-[#EAF3F1] px-2 py-1 text-xs font-semibold text-[#164F4C]">Révélé à tous</span>
+      <span className="rounded-lg bg-[#E9EEE4] px-2 py-1 text-xs font-semibold text-[#4F6247]">Révélé à tous</span>
     ) : (
       <span className="rounded-lg bg-[#F6E6D6] px-2 py-1 text-xs font-semibold text-[#8A4B12]">{n} joueur{n > 1 ? "s" : ""} sur {total}</span>
     );
@@ -58,7 +58,7 @@ export default async function ChapitrePage({ params, searchParams }: PageProps<"
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-5 py-6">
         <header className="flex flex-col gap-1">
           <Link href={`/c/${campaignId}/mj`} className="min-h-6 text-sm">‹ Espace MJ</Link>
-          <span className="text-xs font-medium uppercase tracking-wide text-[#6B6257]">
+          <span className="text-xs font-medium uppercase tracking-wide text-[#6E5A50]">
             Chapitre {chapter.position}{ctx.session ? ` · session ${ctx.session.number}` : ""}
           </span>
           <h1 className="font-serif text-3xl font-bold">{chapter.title}</h1>
@@ -66,14 +66,14 @@ export default async function ChapitrePage({ params, searchParams }: PageProps<"
 
         {(bookEntities ?? []).length > 0 && (
           <section className="flex flex-col gap-3">
-            <h2 className="font-semibold text-[#4A4238]">Personnages, lieux et objets du chapitre</h2>
+            <h2 className="font-semibold text-[#4A3A33]">Personnages, lieux et objets du chapitre</h2>
             {(bookEntities ?? []).map((e) => (
-              <article key={e.id} className="flex flex-col gap-3 rounded-xl border border-[#E4DED3] bg-[#FBFAF7] p-4">
+              <article key={e.id} className="flex flex-col gap-3 rounded-xl border border-[#E6D8BF] bg-[#FBF7EE] p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs font-semibold uppercase tracking-wide text-[#164F4C]">{KIND_LABELS[e.kind as EntityKind].one}</span>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#4F6247]">{KIND_LABELS[e.kind as EntityKind].one}</span>
                     <span className="font-semibold">{e.name}</span>
-                    {e.description && <span className="text-sm text-[#4A4238]">{e.description}</span>}
+                    {e.description && <span className="text-sm text-[#4A3A33]">{e.description}</span>}
                   </div>
                   {badge(knownBy((r) => r.book_entity_id === e.id))}
                 </div>
@@ -84,9 +84,9 @@ export default async function ChapitrePage({ params, searchParams }: PageProps<"
         )}
 
         <section className="flex flex-col gap-3">
-          <h2 className="font-semibold text-[#4A4238]">Sections du livre</h2>
+          <h2 className="font-semibold text-[#4A3A33]">Sections du livre</h2>
           {(sections ?? []).map((s) => (
-            <article key={s.id} className="flex flex-col gap-3 rounded-xl border border-[#E4DED3] bg-[#FBFAF7] p-4">
+            <article key={s.id} className="flex flex-col gap-3 rounded-xl border border-[#E6D8BF] bg-[#FBF7EE] p-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-col gap-1">
                   <span className="text-xs font-semibold uppercase tracking-wide text-[#8A4B12]">
@@ -98,7 +98,7 @@ export default async function ChapitrePage({ params, searchParams }: PageProps<"
               </div>
               {s.body && (
                 <details>
-                  <summary className="min-h-10 cursor-pointer text-sm text-[#4A4238]">Lire le texte du livre</summary>
+                  <summary className="min-h-10 cursor-pointer text-sm text-[#4A3A33]">Lire le texte du livre</summary>
                   <p className="whitespace-pre-wrap pt-2 text-sm leading-relaxed">{s.body}</p>
                 </details>
               )}
@@ -106,7 +106,7 @@ export default async function ChapitrePage({ params, searchParams }: PageProps<"
             </article>
           ))}
           {(sections ?? []).length === 0 && (bookEntities ?? []).length === 0 && (
-            <p className="text-[#4A4238]">Ce chapitre n&apos;a pas encore de contenu du livre. Il sera rempli par l&apos;import de la campagne.</p>
+            <p className="text-[#4A3A33]">Ce chapitre n&apos;a pas encore de contenu du livre. Il sera rempli par l&apos;import de la campagne.</p>
           )}
         </section>
       </main>

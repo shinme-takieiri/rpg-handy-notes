@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, Literata } from "next/font/google";
+import { Cormorant_Garamond, EB_Garamond } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const literata = Literata({ variable: "--font-literata", subsets: ["latin"] });
+const body = EB_Garamond({ variable: "--font-body", subsets: ["latin"] });
+const title = Cormorant_Garamond({ variable: "--font-title", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
   title: "Carnet de campagne",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${inter.variable} ${literata.variable} h-full antialiased`}>
+    <html lang="fr" className={`${body.variable} ${title.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
   );

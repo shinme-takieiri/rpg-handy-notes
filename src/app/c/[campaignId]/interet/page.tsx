@@ -3,8 +3,9 @@ import { CampaignNav } from "@/components/CampaignNav";
 import { InterestList, type InterestPoint } from "@/components/InterestList";
 import { INTEREST_LABELS } from "@/lib/labels";
 import { addInterestPoint } from "../carnets/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
-const field = "min-h-11 rounded-xl border border-[#D8D1C4] bg-white px-3";
+const field = "min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3";
 
 export default async function InteretPage({ params }: PageProps<"/c/[campaignId]/interet">) {
   const { campaignId } = await params;
@@ -23,10 +24,10 @@ export default async function InteretPage({ params }: PageProps<"/c/[campaignId]
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-5 py-6">
         <header className="flex flex-col gap-1">
           <h1 className="font-serif text-3xl font-bold">À résoudre</h1>
-          <p className="text-[#4A4238]">Questions, objets et promesses que la table devra régler plus tard.</p>
+          <p className="text-[#4A3A33]">Questions, objets et promesses que la table devra régler plus tard.</p>
         </header>
 
-        <form action={addInterestPoint.bind(null, campaignId)} className="flex flex-col gap-2 rounded-xl border border-[#E4DED3] bg-white p-4">
+        <form action={addInterestPoint.bind(null, campaignId)} className="flex flex-col gap-2 rounded-xl border border-[#E6D8BF] bg-white p-4">
           <div className="flex flex-wrap gap-2">
             <label htmlFor="kind" className="sr-only">Type</label>
             <select id="kind" name="kind" className={field}>
@@ -39,12 +40,12 @@ export default async function InteretPage({ params }: PageProps<"/c/[campaignId]
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="radio" name="visibility" value="group" defaultChecked className="h-5 w-5 accent-[#1F6F6B]" /> Pour le groupe
+              <input type="radio" name="visibility" value="group" defaultChecked className="h-5 w-5 accent-[#7A2E3A]" /> Pour le groupe
             </label>
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="radio" name="visibility" value="private" className="h-5 w-5 accent-[#1F6F6B]" /> Privé
+              <input type="radio" name="visibility" value="private" className="h-5 w-5 accent-[#7A2E3A]" /> Privé
             </label>
-            <button type="submit" className="ml-auto min-h-11 rounded-xl bg-accent px-4 font-semibold text-white">Ajouter</button>
+            <SubmitButton className="ml-auto min-h-11 rounded-xl bg-accent px-4 font-semibold text-white">Ajouter</SubmitButton>
           </div>
         </form>
 

@@ -4,6 +4,8 @@ import { requireUser } from "@/lib/auth";
 import type { Session } from "@/lib/types";
 import { CampaignNav } from "@/components/CampaignNav";
 import { createSession, renewInviteCode } from "./actions";
+import { SubmitButton } from "@/components/SubmitButton";
+import { Banner } from "@/components/Banner";
 
 export default async function CampaignPage({ params }: PageProps<"/c/[campaignId]">) {
   const { campaignId } = await params;
@@ -19,6 +21,7 @@ export default async function CampaignPage({ params }: PageProps<"/c/[campaignId
 
   return (
     <div className="flex flex-1 flex-col">
+    <Banner />
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-5 py-10">
       <header className="flex flex-col gap-2">
         <Link href="/campagnes" className="min-h-6 text-sm">‹ Mes campagnes</Link>
@@ -29,14 +32,14 @@ export default async function CampaignPage({ params }: PageProps<"/c/[campaignId
       </header>
 
       {isGm && (
-        <section className="flex flex-col gap-3 rounded-xl border border-[#E4DED3] bg-white p-4">
+        <section className="flex flex-col gap-3 rounded-xl border border-[#E6D8BF] bg-white p-4">
           <h2 className="font-semibold">Inviter les joueurs</h2>
-          <p className="text-sm text-[#4A4238]">
+          <p className="text-sm text-[#4A3A33]">
             Donne ce code à tes joueurs. Ils le saisissent après s&apos;être connectés.
           </p>
           <p className="font-mono text-2xl font-semibold tracking-widest">{campaign.invite_code}</p>
           <form action={renewInviteCode.bind(null, campaignId)}>
-            <button type="submit" className="min-h-11 text-sm underline">Changer le code</button>
+            <SubmitButton className="min-h-11 text-sm underline">Changer le code</SubmitButton>
           </form>
         </section>
       )}
@@ -48,11 +51,11 @@ export default async function CampaignPage({ params }: PageProps<"/c/[campaignId
             <li key={s.id}>
               <Link
                 href={`/c/${campaignId}/s/${s.id}`}
-                className="flex min-h-14 items-center justify-between rounded-xl border border-[#E4DED3] bg-white px-4"
+                className="flex min-h-14 items-center justify-between rounded-xl border border-[#E6D8BF] bg-white px-4"
               >
                 <span className="font-semibold">Session {s.number}{s.title ? ` · ${s.title}` : ""}</span>
                 {s.played_on && (
-                  <span className="text-sm text-[#6B6257]">
+                  <span className="text-sm text-[#6E5A50]">
                     {new Date(s.played_on).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}
                   </span>
                 )}
@@ -60,7 +63,7 @@ export default async function CampaignPage({ params }: PageProps<"/c/[campaignId
             </li>
           ))}
           {(sessions ?? []).length === 0 && (
-            <li className="text-[#4A4238]">
+            <li className="text-[#4A3A33]">
               {isGm ? "Aucune session. Crée la première ci-dessous." : "Le MJ n'a pas encore ouvert de session."}
             </li>
           )}
@@ -72,10 +75,10 @@ export default async function CampaignPage({ params }: PageProps<"/c/[campaignId
           <h2 className="font-semibold">Nouvelle session</h2>
           <form action={createSession.bind(null, campaignId)} className="flex flex-col gap-3">
             <label htmlFor="played_on" className="text-sm font-medium">Date</label>
-            <input id="played_on" name="played_on" type="date" className="min-h-12 rounded-xl border border-[#D8D1C4] bg-white px-4" />
+            <input id="played_on" name="played_on" type="date" className="min-h-12 rounded-xl border border-[#D9C9AE] bg-white px-4" />
             <label htmlFor="title" className="text-sm font-medium">Titre (facultatif)</label>
-            <input id="title" name="title" className="min-h-12 rounded-xl border border-[#D8D1C4] bg-white px-4" />
-            <button type="submit" className="min-h-12 rounded-xl bg-accent font-semibold text-white">Ouvrir la session</button>
+            <input id="title" name="title" className="min-h-12 rounded-xl border border-[#D9C9AE] bg-white px-4" />
+            <SubmitButton className="min-h-12 rounded-xl bg-accent font-semibold text-white">Ouvrir la session</SubmitButton>
           </form>
         </section>
       )}

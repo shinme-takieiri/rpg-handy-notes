@@ -21,7 +21,7 @@ export default async function CarnetsPage({ params, searchParams }: PageProps<"/
 
   return (
     <div className="flex flex-1 flex-col">
-      <nav aria-label="Carnets" className="flex gap-2 overflow-x-auto border-b border-[#E4DED3] px-5 py-3">
+      <nav aria-label="Carnets" className="flex gap-2 overflow-x-auto border-b border-[#E6D8BF] px-5 py-3">
         {ORDER.map((k) => {
           const count = entities.filter((e) => e.kind === k).length;
           return (
@@ -30,7 +30,7 @@ export default async function CarnetsPage({ params, searchParams }: PageProps<"/
               href={`/c/${campaignId}/carnets?type=${k}`}
               aria-current={k === current ? "page" : undefined}
               className={`flex min-h-10 flex-none items-center rounded-full px-4 text-sm ${
-                k === current ? "bg-[#1F1B16] font-semibold text-white" : "bg-[#EDE8DF]"
+                k === current ? "bg-[#3A2A25] font-semibold text-white" : "bg-[#EFE4D0]"
               }`}
             >
               {KIND_LABELS[k].many} · {count}
@@ -43,14 +43,14 @@ export default async function CarnetsPage({ params, searchParams }: PageProps<"/
           <Link
             key={e.id}
             href={`/c/${campaignId}/carnets/${e.id}`}
-            className="flex min-h-14 flex-col justify-center rounded-xl border border-[#E4DED3] bg-white px-4 py-2"
+            className="flex min-h-14 flex-col justify-center rounded-xl border border-[#E6D8BF] bg-white px-4 py-2"
           >
             <span className="font-semibold">{e.name}</span>
-            {e.aliases.length > 0 && <span className="text-sm text-[#6B6257]">aussi : {e.aliases.join(", ")}</span>}
+            {e.aliases.length > 0 && <span className="text-sm text-[#6E5A50]">aussi : {e.aliases.join(", ")}</span>}
           </Link>
         ))}
         {shown.length === 0 && (
-          <p className="text-[#4A4238]">
+          <p className="text-[#4A3A33]">
             Rien ici pour l&apos;instant. Les fiches se créent quand quelqu&apos;un écrit @nom ou #lieu dans une note.
           </p>
         )}

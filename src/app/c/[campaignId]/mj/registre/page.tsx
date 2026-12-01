@@ -51,10 +51,10 @@ export default async function RegistrePage({ params }: PageProps<"/c/[campaignId
           </p>
         )}
 
-        <div className="overflow-x-auto rounded-xl border border-[#E4DED3] bg-white">
+        <div className="overflow-x-auto rounded-xl border border-[#E6D8BF] bg-white">
           <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="text-[#6B6257]">
+              <tr className="text-[#6E5A50]">
                 <th scope="col" className="p-3 text-left font-medium">Information</th>
                 {ctx.players.map((p, i) => (
                   <th key={p.user_id} scope="col" className="p-3 text-center font-medium">{playerLabel(p, i)}</th>
@@ -63,11 +63,11 @@ export default async function RegistrePage({ params }: PageProps<"/c/[campaignId
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.id} className="border-t border-[#EFEAE2] align-top">
+                <tr key={r.id} className="border-t border-[#EFE4D0] align-top">
                   <th scope="row" className="max-w-md p-3 text-left font-normal">
-                    {r.entityName && <span className="block text-xs font-semibold text-[#164F4C]">{r.entityName}</span>}
+                    {r.entityName && <span className="block text-xs font-semibold text-[#4F6247]">{r.entityName}</span>}
                     <span className="line-clamp-3">{r.text}</span>
-                    <span className="block text-xs text-[#6B6257]">
+                    <span className="block text-xs text-[#6E5A50]">
                       {numberOf(r.session_id) ? `Session ${numberOf(r.session_id)}` : "Hors session"}
                       {r.mode === "own_words" ? " · avec tes mots" : " · texte du livre"}
                     </span>
@@ -75,11 +75,11 @@ export default async function RegistrePage({ params }: PageProps<"/c/[campaignId
                   {r.cells.map((c, i) => (
                     <td key={i} className="p-3 text-center font-semibold">
                       {c.state === "known" ? (
-                        <span className="text-[#164F4C]">{numberOf(r.session_id) ? `S${numberOf(r.session_id)}` : "oui"}</span>
+                        <span className="text-[#4F6247]">{numberOf(r.session_id) ? `S${numberOf(r.session_id)}` : "oui"}</span>
                       ) : c.state === "absent" ? (
                         <span className="text-[#8A4B12]">absent</span>
                       ) : (
-                        <span className="text-[#6B6257]" aria-label="pas révélé">·</span>
+                        <span className="text-[#6E5A50]" aria-label="pas révélé">·</span>
                       )}
                     </td>
                   ))}
@@ -87,7 +87,7 @@ export default async function RegistrePage({ params }: PageProps<"/c/[campaignId
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={ctx.players.length + 1} className="p-4 text-[#6B6257]">Aucune révélation pour l&apos;instant.</td>
+                  <td colSpan={ctx.players.length + 1} className="p-4 text-[#6E5A50]">Aucune révélation pour l&apos;instant.</td>
                 </tr>
               )}
             </tbody>

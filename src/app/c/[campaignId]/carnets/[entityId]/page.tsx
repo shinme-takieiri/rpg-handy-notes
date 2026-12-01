@@ -7,6 +7,7 @@ import { InterestList, type InterestPoint } from "@/components/InterestList";
 import { KIND_LABELS, INTEREST_LABELS } from "@/lib/labels";
 import type { TableEntity } from "@/lib/types";
 import { addAlias, addFact, addInterestPoint } from "../actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 interface GmText {
   id: string;
@@ -15,7 +16,7 @@ interface GmText {
   session_id: string | null;
 }
 
-const field = "min-h-11 rounded-xl border border-[#D8D1C4] bg-white px-3";
+const field = "min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3";
 const button = "min-h-11 rounded-xl bg-accent px-4 font-semibold text-white";
 
 export default async function FichePage({ params }: PageProps<"/c/[campaignId]/carnets/[entityId]">) {
@@ -61,42 +62,42 @@ export default async function FichePage({ params }: PageProps<"/c/[campaignId]/c
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-5 py-6">
         <header className="flex flex-col gap-2">
           <Link href={`/c/${campaignId}/carnets?type=${e.kind}`} className="min-h-6 text-sm">‹ {KIND_LABELS[e.kind].many}</Link>
-          <span className="text-xs font-medium uppercase tracking-wide text-[#6B6257]">{KIND_LABELS[e.kind].one}</span>
+          <span className="text-xs font-medium uppercase tracking-wide text-[#6E5A50]">{KIND_LABELS[e.kind].one}</span>
           <h1 className="font-serif text-3xl font-bold">{e.name}</h1>
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            {e.aliases.length > 0 && <span className="text-[#6B6257]">Aussi noté :</span>}
+            {e.aliases.length > 0 && <span className="text-[#6E5A50]">Aussi noté :</span>}
             {e.aliases.map((a) => (
-              <span key={a} className="rounded-md bg-[#EDE8DF] px-2 py-0.5">{a}</span>
+              <span key={a} className="rounded-md bg-[#EFE4D0] px-2 py-0.5">{a}</span>
             ))}
           </div>
           <form action={addAlias.bind(null, campaignId, entityId)} className="flex gap-2">
             <label htmlFor="alias" className="sr-only">Ajouter un autre nom</label>
             <input id="alias" name="alias" placeholder="Autre nom (ex. le moine)" className={`${field} flex-1`} />
-            <button type="submit" className="min-h-11 rounded-xl border border-[#D8D1C4] bg-white px-3 text-sm">Ajouter</button>
+            <SubmitButton className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3 text-sm">Ajouter</SubmitButton>
           </form>
         </header>
 
         <section className="flex flex-col gap-3">
           <h2 className="font-semibold">Donné par le MJ</h2>
           {((given ?? []) as GmText[]).map((r) => (
-            <div key={r.id} className="flex flex-col gap-1 rounded-xl border border-[#B9D6D1] bg-[#EAF3F1] p-4">
+            <div key={r.id} className="flex flex-col gap-1 rounded-xl border border-[#C5D0BC] bg-[#E9EEE4] p-4">
               <p className="leading-relaxed">{r.text}</p>
-              <span className="text-xs font-medium text-[#164F4C]">
+              <span className="text-xs font-medium text-[#4F6247]">
                 {sessionNumber(r.session_id) ? `Session ${sessionNumber(r.session_id)}` : "Révélé"}
                 {isGm && r.mode === "own_words" ? " · avec tes mots" : ""}
               </span>
             </div>
           ))}
-          {(given ?? []).length === 0 && <p className="text-sm text-[#6B6257]">Le MJ n&apos;a encore rien donné sur cette fiche.</p>}
+          {(given ?? []).length === 0 && <p className="text-sm text-[#6E5A50]">Le MJ n&apos;a encore rien donné sur cette fiche.</p>}
         </section>
 
         <section className="flex flex-col gap-3">
           <h2 className="font-semibold">Écrit par la table</h2>
-          <div className="flex flex-col divide-y divide-[#EFEAE2] rounded-xl border border-[#E4DED3] bg-white">
+          <div className="flex flex-col divide-y divide-[#EFE4D0] rounded-xl border border-[#E6D8BF] bg-white">
             {tableFacts.map((f) => (
               <div key={f.id} className="flex flex-col gap-1 p-4">
                 <p className="leading-relaxed">{f.text}</p>
-                <span className="text-xs text-[#6B6257]">
+                <span className="text-xs text-[#6E5A50]">
                   {f.author_id === user.id ? "Toi" : "La table"}
                   {sessionNumber(f.session_id) ? ` · session ${sessionNumber(f.session_id)}` : ""}
                 </span>
@@ -105,34 +106,34 @@ export default async function FichePage({ params }: PageProps<"/c/[campaignId]/c
             {notes.map((n) => (
               <div key={n.id} className="flex flex-col gap-1 p-4">
                 <NoteBody text={n.body} />
-                <span className="text-xs text-[#6B6257]">
+                <span className="text-xs text-[#6E5A50]">
                   Note {n.author_id === user.id ? "de toi" : "de la table"}
                   {sessionNumber(n.session_id) ? ` · session ${sessionNumber(n.session_id)}` : ""}
                 </span>
               </div>
             ))}
-            {tableFacts.length === 0 && notes.length === 0 && <p className="p-4 text-sm text-[#6B6257]">Rien d&apos;écrit pour l&apos;instant.</p>}
+            {tableFacts.length === 0 && notes.length === 0 && <p className="p-4 text-sm text-[#6E5A50]">Rien d&apos;écrit pour l&apos;instant.</p>}
           </div>
           <form action={addFact.bind(null, campaignId, entityId)} className="flex flex-col gap-2">
             <label htmlFor="fact" className="text-sm font-medium">Ajouter ce que tu sais</label>
-            <textarea id="fact" name="text" rows={2} required className="rounded-xl border border-[#D8D1C4] bg-white p-3" />
+            <textarea id="fact" name="text" rows={2} required className="rounded-xl border border-[#D9C9AE] bg-white p-3" />
             <div className="flex flex-wrap items-center gap-3">
               <label className="flex min-h-11 items-center gap-2 text-sm">
-                <input type="radio" name="visibility" value="group" defaultChecked className="h-5 w-5 accent-[#1F6F6B]" /> Pour le groupe
+                <input type="radio" name="visibility" value="group" defaultChecked className="h-5 w-5 accent-[#7A2E3A]" /> Pour le groupe
               </label>
               <label className="flex min-h-11 items-center gap-2 text-sm">
-                <input type="radio" name="visibility" value="private" className="h-5 w-5 accent-[#1F6F6B]" /> Mes impressions (privé)
+                <input type="radio" name="visibility" value="private" className="h-5 w-5 accent-[#7A2E3A]" /> Mes impressions (privé)
               </label>
-              <button type="submit" className={`${button} ml-auto`}>Ajouter</button>
+              <SubmitButton className={`${button} ml-auto`}>Ajouter</SubmitButton>
             </div>
           </form>
         </section>
 
         {impressions.length > 0 && (
           <section className="flex flex-col gap-3">
-            <h2 className="font-semibold">Mes impressions <span className="text-xs font-medium text-[#6B6257]">· privé</span></h2>
+            <h2 className="font-semibold">Mes impressions <span className="text-xs font-medium text-[#6E5A50]">· privé</span></h2>
             {impressions.map((f) => (
-              <p key={f.id} className="rounded-xl border border-dashed border-[#D8D1C4] bg-white p-4 leading-relaxed text-[#4A4238]">{f.text}</p>
+              <p key={f.id} className="rounded-xl border border-dashed border-[#D9C9AE] bg-white p-4 leading-relaxed text-[#4A3A33]">{f.text}</p>
             ))}
           </section>
         )}
@@ -150,7 +151,7 @@ export default async function FichePage({ params }: PageProps<"/c/[campaignId]/c
             </select>
             <label htmlFor="ip-text" className="sr-only">Point d&apos;intérêt</label>
             <input id="ip-text" name="text" required placeholder="Ex. Qui est « la reine » ?" className={`${field} min-w-0 flex-1`} />
-            <button type="submit" className={button}>Ajouter</button>
+            <SubmitButton className={button}>Ajouter</SubmitButton>
           </form>
         </section>
       </main>

@@ -26,7 +26,7 @@ export async function CampaignNav({ campaignId, current }: { campaignId: string;
   return (
     <nav
       aria-label="Navigation de la campagne"
-      className="sticky bottom-0 mt-auto grid border-t border-[#E4DED3] bg-white"
+      className="sticky bottom-0 mt-auto grid border-t border-[#E6D8BF] bg-white"
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
     >
       {items.map((item) => (
@@ -35,7 +35,7 @@ export async function CampaignNav({ campaignId, current }: { campaignId: string;
           href={`/c/${campaignId}${item.href}`}
           aria-current={current === item.href ? "page" : undefined}
           className={`flex min-h-16 items-center justify-center text-sm ${
-            current === item.href ? "font-semibold text-accent" : item.href === "/mj" ? "font-semibold text-[#B5651D]" : "text-[#4A4238]"
+            current === item.href ? "font-semibold text-accent" : item.href === "/mj" ? "font-semibold text-[#B5651D]" : "text-[#4A3A33]"
           }`}
         >
           {item.label}
