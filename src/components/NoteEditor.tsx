@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { suggest, type KnownEntity, type MentionKind } from "@/lib/notes/mentions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 interface Props {
   entities: KnownEntity[];
@@ -66,12 +67,12 @@ export function NoteEditor({ entities, action }: Props) {
       }}
       className="flex flex-col gap-3"
     >
-      <div role="radiogroup" aria-label="Visibilité de la note" className="grid grid-cols-2 rounded-xl bg-[#EDE8DF] p-1">
+      <div role="radiogroup" aria-label="Visibilité de la note" className="grid grid-cols-2 rounded-xl bg-[#EFE4D0] p-1">
         {(["private", "group"] as const).map((v) => (
           <label
             key={v}
             className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg text-sm ${
-              visibility === v ? "bg-white font-semibold shadow-sm" : "text-[#4A4238]"
+              visibility === v ? "bg-white font-semibold shadow-sm" : "text-[#4A3A33]"
             }`}
           >
             <input
@@ -87,7 +88,7 @@ export function NoteEditor({ entities, action }: Props) {
         ))}
       </div>
 
-      <label htmlFor="body" className="text-sm font-medium text-[#6B6257]">
+      <label htmlFor="body" className="text-sm font-medium text-[#6E5A50]">
         Notes en vrac. Tape @ pour un personnage, # pour un lieu.
       </label>
       <div className="relative">
@@ -102,19 +103,19 @@ export function NoteEditor({ entities, action }: Props) {
             setCaret(e.target.selectionStart);
           }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-          className="w-full rounded-xl border border-[#E4DED3] bg-white p-4 text-base leading-relaxed"
+          className="w-full rounded-xl border border-[#E6D8BF] bg-white p-4 text-base leading-relaxed"
         />
         {token && token.prefix && (
-          <ul role="listbox" aria-label="Suggestions" className="absolute inset-x-2 top-full z-10 mt-1 flex flex-col rounded-xl border border-[#D8D1C4] bg-white p-1 shadow-lg">
+          <ul role="listbox" aria-label="Suggestions" className="absolute inset-x-2 top-full z-10 mt-1 flex flex-col rounded-xl border border-[#D9C9AE] bg-white p-1 shadow-lg">
             {suggestions.map((e) => (
               <li key={e.id}>
                 <button
                   type="button"
                   onClick={() => insert(token.sigil, e.name)}
-                  className="flex min-h-11 w-full flex-col justify-center rounded-lg px-3 text-left hover:bg-[#F1EEE8]"
+                  className="flex min-h-11 w-full flex-col justify-center rounded-lg px-3 text-left hover:bg-[#F1E8D8]"
                 >
                   <span className="font-semibold">{e.name}</span>
-                  {e.aliases.length > 0 && <span className="text-xs text-[#6B6257]">aussi : {e.aliases.join(", ")}</span>}
+                  {e.aliases.length > 0 && <span className="text-xs text-[#6E5A50]">aussi : {e.aliases.join(", ")}</span>}
                 </button>
               </li>
             ))}
@@ -122,7 +123,7 @@ export function NoteEditor({ entities, action }: Props) {
               <button
                 type="button"
                 onClick={() => insert(token.sigil, token.prefix)}
-                className="min-h-11 w-full rounded-lg px-3 text-left font-medium text-accent hover:bg-[#F1EEE8]"
+                className="min-h-11 w-full rounded-lg px-3 text-left font-medium text-accent hover:bg-[#F1E8D8]"
               >
                 + Nouvelle fiche « {token.prefix} »
               </button>
@@ -132,17 +133,17 @@ export function NoteEditor({ entities, action }: Props) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => addSigil("@")} className="min-h-11 rounded-xl border border-[#D8D1C4] bg-white px-3 text-sm">
+        <button type="button" onClick={() => addSigil("@")} className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3 text-sm">
           @ Personnage
         </button>
-        <button type="button" onClick={() => addSigil("#")} className="min-h-11 rounded-xl border border-[#D8D1C4] bg-white px-3 text-sm">
+        <button type="button" onClick={() => addSigil("#")} className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3 text-sm">
           # Lieu
         </button>
       </div>
 
-      <button type="submit" disabled={!text.trim()} className="min-h-12 rounded-xl bg-accent font-semibold text-white disabled:opacity-50">
+      <SubmitButton disabled={!text.trim()} className="min-h-12 rounded-xl bg-accent font-semibold text-white">
         Enregistrer la note
-      </button>
+      </SubmitButton>
     </form>
   );
 }

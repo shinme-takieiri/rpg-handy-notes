@@ -30,13 +30,13 @@ export default async function JournalPage({ params }: PageProps<"/c/[campaignId]
   const lastChapterId = allLinks.find((l) => l.session_id === allSessions.at(-1)?.id)?.chapter_id;
 
   const sessionCard = (s: Session, chapterCount: number) => (
-    <Link key={s.id} href={`/c/${campaignId}/s/${s.id}`} className="flex flex-col gap-1 rounded-xl border border-[#E4DED3] bg-white px-3 py-2">
+    <Link key={s.id} href={`/c/${campaignId}/s/${s.id}`} className="flex flex-col gap-1 rounded-xl border border-[#E6D8BF] bg-white px-3 py-2">
       <span className="flex items-baseline justify-between gap-2">
         <span className="font-semibold">Session {s.number}{s.title ? ` · ${s.title}` : ""}</span>
-        {chapterCount > 1 && <span className="rounded-full bg-[#EDE8DF] px-2 text-xs font-semibold">{chapterCount} chapitres</span>}
+        {chapterCount > 1 && <span className="rounded-full bg-[#EFE4D0] px-2 text-xs font-semibold">{chapterCount} chapitres</span>}
       </span>
       {s.played_on && (
-        <span className="text-sm text-[#6B6257]">
+        <span className="text-sm text-[#6E5A50]">
           {new Date(s.played_on).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}
         </span>
       )}
@@ -60,12 +60,12 @@ export default async function JournalPage({ params }: PageProps<"/c/[campaignId]
           const chapterSessions = allSessions.filter((s) => allLinks.some((l) => l.session_id === s.id && l.chapter_id === c.id));
           return (
             <section key={c.id} className="flex flex-col gap-2">
-              {c.part && <span className="text-sm font-semibold text-[#6B6257]">{c.part}</span>}
+              {c.part && <span className="text-sm font-semibold text-[#6E5A50]">{c.part}</span>}
               <div className="flex items-baseline justify-between gap-2">
                 <h2 className="font-serif text-lg font-semibold">Ch. {c.position} · {c.title}</h2>
                 {current && <span className="text-sm font-semibold text-accent">en cours</span>}
               </div>
-              <div className={`flex flex-col gap-2 border-l-2 pl-3 ${current ? "border-accent" : "border-[#D8D1C4]"}`}>
+              <div className={`flex flex-col gap-2 border-l-2 pl-3 ${current ? "border-accent" : "border-[#D9C9AE]"}`}>
                 {chapterSessions.map((s) => sessionCard(s, chapterCountOf(s.id)))}
               </div>
             </section>
@@ -75,11 +75,11 @@ export default async function JournalPage({ params }: PageProps<"/c/[campaignId]
         {unlinked.length > 0 && (
           <section className="flex flex-col gap-2">
             <h2 className="font-serif text-lg font-semibold">Sessions hors chapitre</h2>
-            <div className="flex flex-col gap-2 border-l-2 border-[#D8D1C4] pl-3">{unlinked.map((s) => sessionCard(s, 0))}</div>
+            <div className="flex flex-col gap-2 border-l-2 border-[#D9C9AE] pl-3">{unlinked.map((s) => sessionCard(s, 0))}</div>
           </section>
         )}
 
-        {allSessions.length === 0 && <p className="text-[#4A4238]">Le journal se remplira au fil des sessions.</p>}
+        {allSessions.length === 0 && <p className="text-[#4A3A33]">Le journal se remplira au fil des sessions.</p>}
       </main>
       <CampaignNav campaignId={campaignId} current="/journal" />
     </div>

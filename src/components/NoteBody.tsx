@@ -11,7 +11,7 @@ export function NoteBody({ text }: { text: string }) {
         key={m.start}
         className={
           m.kind === "npc"
-            ? "rounded bg-[#DDEBE9] px-1 font-medium text-[#164F4C]"
+            ? "rounded bg-[#DCE5D6] px-1 font-medium text-[#4F6247]"
             : "rounded bg-[#F6E6D6] px-1 font-medium text-[#8A4B12]"
         }
       >

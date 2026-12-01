@@ -1,21 +1,77 @@
 @import "tailwindcss";
 
-/* Palette des maquettes : fond papier clair, encre sombre, accent sarcelle. */
+/* Palette « parchemin » inspirée des kits d'images de Camille :
+   papier, encre brune, lie-de-vin pour l'action, sauge pour ce que le MJ
+   a donné, or pour les filets. */
 :root {
-  --background: #f7f5f0;
-  --foreground: #1f1b16;
-  --accent: #1f6f6b;
+  --background: #f6efe3;
+  --foreground: #3a2a25;
+  --accent: #7a2e3a;
+  --gold: #b08a3e;
+  --sage: #4f6247;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-literata);
+  --color-gold: var(--gold);
+  --color-sage: var(--sage);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-title);
+}
+
+@layer base {
+html {
+  /* EB Garamond est plus petit à taille égale qu'une police sans empattement. */
+  font-size: 112.5%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+}
+
+h1,
+h2 {
+  color: var(--accent);
+}
+
+a {
+  color: var(--accent);
+}
+
+/* Retour visuel au clic, sur tous les boutons et liens. */
+button,
+a {
+  transition:
+    transform 80ms ease,
+    filter 120ms ease,
+    opacity 120ms ease,
+    background-color 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:not(:disabled):hover {
+  filter: brightness(0.95);
+}
+button:not(:disabled):active,
+a:active {
+  transform: scale(0.97);
+  filter: brightness(0.88);
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
 }
