@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import type { Session } from "@/lib/types";
+import { CampaignNav } from "@/components/CampaignNav";
 import { createSession, renewInviteCode } from "./actions";
 
 export default async function CampaignPage({ params }: PageProps<"/c/[campaignId]">) {
@@ -17,6 +18,7 @@ export default async function CampaignPage({ params }: PageProps<"/c/[campaignId
   const isGm = membership.role === "gm";
 
   return (
+    <div className="flex flex-1 flex-col">
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-5 py-10">
       <header className="flex flex-col gap-2">
         <Link href="/campagnes" className="min-h-6 text-sm">‹ Mes campagnes</Link>
@@ -78,5 +80,7 @@ export default async function CampaignPage({ params }: PageProps<"/c/[campaignId
         </section>
       )}
     </main>
+    <CampaignNav campaignId={campaignId} current="" />
+    </div>
   );
 }

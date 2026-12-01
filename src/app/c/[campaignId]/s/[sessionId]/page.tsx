@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { NoteBody } from "@/components/NoteBody";
 import { NoteEditor } from "@/components/NoteEditor";
 import type { Note, TableEntity } from "@/lib/types";
+import { CampaignNav } from "@/components/CampaignNav";
 import { saveNote } from "../../actions";
 
 export default async function SessionPage({ params }: PageProps<"/c/[campaignId]/s/[sessionId]">) {
@@ -29,6 +30,7 @@ export default async function SessionPage({ params }: PageProps<"/c/[campaignId]
   const others = all.filter((n) => n.author_id !== user.id);
 
   return (
+    <div className="flex flex-1 flex-col">
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-5 py-8">
       <header className="flex flex-col gap-1">
         <Link href={`/c/${campaignId}`} className="min-h-6 text-sm">‹ Campagne</Link>
@@ -64,5 +66,7 @@ export default async function SessionPage({ params }: PageProps<"/c/[campaignId]
         </section>
       )}
     </main>
+    <CampaignNav campaignId={campaignId} current="" />
+    </div>
   );
 }
