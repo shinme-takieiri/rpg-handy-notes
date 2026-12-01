@@ -3,10 +3,14 @@
 //   @Nighthill            un personnage (un seul mot)
 //   @[Escobert le Rouge]  un personnage (plusieurs mots)
 //   #Greenest, #[le camp] un lieu
+//   &Harpistes, &[Culte du Dragon]  une faction ou un groupe
 //
 // Ce module est pur (pas d'accès réseau ni base) pour être testé seul.
 
-export type MentionKind = "npc" | "location";
+export type MentionKind = "npc" | "location" | "faction";
+
+/** Signe de mention → type de fiche. */
+export const SIGILS: Record<string, MentionKind> = { "@": "npc", "#": "location", "&": "faction" };
 
 export interface Mention {
   kind: MentionKind;
@@ -19,7 +23,7 @@ export interface Mention {
 
 // Un mot : lettres (accents compris), chiffres, apostrophes et tirets.
 const WORD = "[\\p{L}\\p{N}][\\p{L}\\p{N}'’-]*";
-const MENTION_RE = new RegExp(`(^|[^\\p{L}\\p{N}@#])([@#])(?:\\[([^\\]\\n]+)\\]|(${WORD}))`, "gu");
+const MENTION_RE = new RegExp(`(^|[^\\p{L}\\p{N}@#&])([@#&])(?:\\[([^\\]\\n]+)\\]|(${WORD}))`, "gu");
 
 export function parseMentions(text: string): Mention[] {
   const found: Mention[] = [];
@@ -32,7 +36,7 @@ export function parseMentions(text: string): Mention[] {
     const name = raw.replace(/[’'-]+$/u, "");
     const start = (m.index ?? 0) + lead.length;
     found.push({
-      kind: sigil === "@" ? "npc" : "location",
+      kind: SIGILS[sigil],
       name,
       start,
       end: (m.index ?? 0) + m[0].length,
@@ -53,7 +57,7 @@ export function normalizeName(name: string): string {
 
 export interface KnownEntity {
   id: string;
-  kind: MentionKind | "faction" | "item" | "creature";
+  kind: MentionKind | "item" | "creature";
   name: string;
   aliases: string[];
 }
@@ -70,7 +74,7 @@ export function resolveMention(mention: Mention, entities: KnownEntity[]): Known
 
 /**
  * Suggestions pendant la frappe : fiches dont le nom ou un alias commence
- * par ce qui a été tapé après @ ou #.
+ * par ce qui a été tapé après @, # ou &.
  */
 export function suggest(prefix: string, kind: MentionKind, entities: KnownEntity[], limit = 5): KnownEntity[] {
   const p = normalizeName(prefix);

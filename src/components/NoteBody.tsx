@@ -12,7 +12,9 @@ export function NoteBody({ text }: { text: string }) {
         className={
           m.kind === "npc"
             ? "rounded bg-[#DCE5D6] px-1 font-medium text-[#4F6247]"
-            : "rounded bg-[#F6E6D6] px-1 font-medium text-[#8A4B12]"
+            : m.kind === "faction"
+              ? "rounded bg-[#EFE0E2] px-1 font-medium text-[#7A2E3A]"
+              : "rounded bg-[#F6E6D6] px-1 font-medium text-[#8A4B12]"
         }
       >
         {m.name}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { suggest, type KnownEntity, type MentionKind } from "@/lib/notes/mentions";
+import { SIGILS, suggest, type KnownEntity } from "@/lib/notes/mentions";
 import { SubmitButton } from "@/components/SubmitButton";
 
 interface Props {
@@ -9,13 +9,13 @@ interface Props {
   action: (formData: FormData) => Promise<void>;
 }
 
-// Le mot en cours de frappe juste avant le curseur, s'il commence par @ ou #.
+// Le mot en cours de frappe juste avant le curseur, s'il commence par @, # ou &.
 function currentToken(text: string, caret: number) {
   const before = text.slice(0, caret);
-  const m = before.match(/(^|[^\p{L}\p{N}@#])([@#])([\p{L}\p{N}'’-]*)$/u);
+  const m = before.match(/(^|[^\p{L}\p{N}@#&])([@#&])([\p{L}\p{N}'’-]*)$/u);
   if (!m) return null;
   return {
-    kind: (m[2] === "@" ? "npc" : "location") as MentionKind,
+    kind: SIGILS[m[2]],
     sigil: m[2],
     prefix: m[3],
     start: caret - m[2].length - m[3].length,
@@ -89,7 +89,7 @@ export function NoteEditor({ entities, action }: Props) {
       </div>
 
       <label htmlFor="body" className="text-sm font-medium text-[#6E5A50]">
-        Notes en vrac. Tape @ pour un personnage, # pour un lieu.
+        Notes en vrac. Tape @ pour un personnage, # pour un lieu, & pour une faction ou un groupe.
       </label>
       <div className="relative">
         <textarea
@@ -138,6 +138,9 @@ export function NoteEditor({ entities, action }: Props) {
         </button>
         <button type="button" onClick={() => addSigil("#")} className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3 text-sm">
           # Lieu
+        </button>
+        <button type="button" onClick={() => addSigil("&")} className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3 text-sm">
+          &amp; Faction
         </button>
       </div>
 

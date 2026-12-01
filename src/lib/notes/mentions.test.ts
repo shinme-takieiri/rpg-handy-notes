@@ -59,3 +59,18 @@ test("propose des fiches pendant la frappe", () => {
 test("normalise les espaces et les accents", () => {
   assert.equal(normalizeName("  Léosin   ERLANTHAR "), "leosin erlanthar");
 });
+
+test("repère une faction avec &", () => {
+  const m = parseMentions("Les &Harpistes et le &[Culte du Dragon] se méfient.");
+  assert.deepEqual(
+    m.map(({ kind, name }) => ({ kind, name })),
+    [
+      { kind: "faction", name: "Harpistes" },
+      { kind: "faction", name: "Culte du Dragon" },
+    ],
+  );
+});
+
+test("ignore & au milieu d'un mot ou seul", () => {
+  assert.equal(parseMentions("R&D, Tom & Jerry").length, 0);
+});
