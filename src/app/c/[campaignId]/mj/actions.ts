@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireGm } from "@/lib/gm";
 
 const KINDS = ["npc", "location", "faction", "item", "creature"] as const;
@@ -124,4 +125,18 @@ export async function decideProposal(
     await supabase.from("proposals").update({ status: "pending", block_reason: null }).eq("id", proposalId);
   }
   revalidatePath(`/c/${campaignId}/mj/propositions`);
+}
+
+// Suppression définitive d'une campagne et de tout son contenu (sessions,
+// notes, carnets, livre, révélations : suppression en cascade dans la base).
+// Le MJ doit retaper le nom exact pour confirmer.
+export async function deleteCampaign(campaignId: string, formData: FormData) {
+  const { supabase } = await requireGm(campaignId);
+  const typed = String(formData.get("confirm_name") ?? "").trim();
+  const { data: campaign } = await supabase.from("campaigns").select("name").eq("id", campaignId).single();
+  if (!campaign || typed !== campaign.name.trim()) redirect(`/c/${campaignId}?erreur=suppression#supprimer`);
+  const { error } = await supabase.from("campaigns").delete().eq("id", campaignId);
+  if (error) redirect(`/c/${campaignId}?erreur=suppression#supprimer`);
+  revalidatePath("/campagnes");
+  redirect("/campagnes");
 }

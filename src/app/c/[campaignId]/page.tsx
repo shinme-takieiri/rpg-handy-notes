@@ -4,11 +4,13 @@ import { requireUser } from "@/lib/auth";
 import type { Session } from "@/lib/types";
 import { CampaignNav } from "@/components/CampaignNav";
 import { createSession, renewInviteCode } from "./actions";
+import { deleteCampaign } from "./mj/actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Banner } from "@/components/Banner";
 
-export default async function CampaignPage({ params }: PageProps<"/c/[campaignId]">) {
+export default async function CampaignPage({ params, searchParams }: PageProps<"/c/[campaignId]">) {
   const { campaignId } = await params;
+  const { erreur } = await searchParams;
   const { supabase, user } = await requireUser();
 
   const [{ data: campaign }, { data: membership }, { data: sessions }] = await Promise.all([
@@ -81,6 +83,29 @@ export default async function CampaignPage({ params }: PageProps<"/c/[campaignId
             <SubmitButton className="min-h-12 rounded-xl bg-accent font-semibold text-white">Ouvrir la session</SubmitButton>
           </form>
         </section>
+      )}
+      {isGm && (
+        <details id="supprimer" open={erreur === "suppression"} className="rounded-xl border border-[#E6D8BF] p-4">
+          <summary className="min-h-10 cursor-pointer text-sm text-[#6E5A50]">Supprimer la campagne</summary>
+          <form action={deleteCampaign.bind(null, campaignId)} className="flex flex-col gap-3 pt-3">
+            <p className="text-sm leading-relaxed text-[#4A3A33]">
+              Tout sera effacé définitivement, pour toi comme pour les joueurs : sessions, notes, carnets, révélations
+              et livre. Pour confirmer, tape le nom exact de la campagne : <strong>{campaign.name}</strong>
+            </p>
+            <input
+              name="confirm_name"
+              aria-label="Nom de la campagne, pour confirmer"
+              autoComplete="off"
+              className="min-h-12 rounded-xl border border-[#D9C9AE] bg-white px-4"
+            />
+            {erreur === "suppression" && (
+              <p className="text-sm text-[#8A2B12]">Le nom ne correspond pas, la campagne n&apos;a pas été supprimée.</p>
+            )}
+            <SubmitButton className="min-h-12 rounded-xl border border-[#8A2B12] bg-white font-semibold text-[#8A2B12]">
+              Supprimer définitivement
+            </SubmitButton>
+          </form>
+        </details>
       )}
     </main>
     <CampaignNav campaignId={campaignId} current="" />

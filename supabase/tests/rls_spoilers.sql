@@ -209,3 +209,21 @@ do $$ begin
   end;
 end $$;
 reset role;
+
+-- Suppression d'une campagne : refusée à un joueur, acceptée pour le MJ,
+-- et tout le contenu part en cascade.
+set role authenticated;
+select pg_temp.as_user(:p1);
+delete from campaigns where id = '10000000-0000-0000-0000-000000000001';
+reset role;
+select pg_temp.check((select count(*) from campaigns where id = '10000000-0000-0000-0000-000000000001') = 1, 'un joueur ne peut pas supprimer la campagne');
+set role authenticated;
+select pg_temp.as_user(:gm);
+delete from campaigns where id = '10000000-0000-0000-0000-000000000001';
+reset role;
+select pg_temp.check(
+  (select count(*) from campaigns where id = '10000000-0000-0000-0000-000000000001') = 0
+  and (select count(*) from notes where campaign_id = '10000000-0000-0000-0000-000000000001') = 0
+  and (select count(*) from revelation_recipients) = 0
+  and (select count(*) from book_sections) = 0,
+  'le MJ supprime la campagne et tout son contenu');
