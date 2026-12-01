@@ -3,6 +3,7 @@ import { sendMagicLink } from "./actions";
 const ERRORS: Record<string, string> = {
   email: "Indique ton adresse e-mail.",
   envoi: "Le lien n'a pas pu être envoyé. Réessaie dans un instant.",
+  limite: "Trop de liens demandés en peu de temps. Réessaie dans une heure.",
   lien: "Ce lien de connexion n'est plus valable. Demandes-en un nouveau.",
 };
 
@@ -10,6 +11,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
   const params = await searchParams;
   const sent = params.envoye === "1";
   const error = typeof params.erreur === "string" ? ERRORS[params.erreur] : undefined;
+  const detail = typeof params.detail === "string" && params.detail ? params.detail : undefined;
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-5 py-16">
@@ -34,7 +36,12 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
             autoComplete="email"
             className="min-h-12 rounded-xl border border-[#D8D1C4] bg-white px-4 text-base"
           />
-          {error && <p className="text-sm text-[#8A2B12]">{error}</p>}
+          {error && (
+            <p className="text-sm text-[#8A2B12]">
+              {error}
+              {detail && <span className="block text-xs text-[#6B6257]">Code : {detail}</span>}
+            </p>
+          )}
           <button type="submit" className="min-h-12 rounded-xl bg-accent font-semibold text-white">
             Recevoir un lien de connexion
           </button>

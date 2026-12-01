@@ -15,7 +15,13 @@ export async function sendMagicLink(formData: FormData) {
     email,
     options: { emailRedirectTo: `${origin}/auth/confirm` },
   });
-  redirect(error ? "/connexion?erreur=envoi" : "/connexion?envoye=1");
+  if (error) {
+    // Visible dans les journaux Vercel (Logs) pour diagnostiquer.
+    console.error("signInWithOtp", error.status, error.code, error.message);
+    const kind = error.status === 429 || error.code?.includes("rate_limit") ? "limite" : "envoi";
+    redirect(`/connexion?erreur=${kind}&detail=${encodeURIComponent(error.code ?? String(error.status ?? ""))}`);
+  }
+  redirect("/connexion?envoye=1");
 }
 
 export async function signOut() {
