@@ -1,0 +1,127 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireGm } from "@/lib/gm";
+
+const KINDS = ["npc", "location", "faction", "item", "creature"] as const;
+
+export async function createChapter(campaignId: string, formData: FormData) {
+  const { supabase } = await requireGm(campaignId);
+  const title = String(formData.get("title") ?? "").trim();
+  const part = String(formData.get("part") ?? "").trim() || null;
+  const position = Number(formData.get("position"));
+  if (!title || !Number.isInteger(position)) return;
+  await supabase.from("chapters").insert({ campaign_id: campaignId, title, part, position });
+  revalidatePath(`/c/${campaignId}/mj`);
+}
+
+// Présents et chapitres couverts par une session : remplace l'existant.
+export async function saveSessionDetails(campaignId: string, sessionId: string, formData: FormData) {
+  const { supabase } = await requireGm(campaignId);
+  const chapters = formData.getAll("chapters").map(String);
+  const present = new Set(formData.getAll("present").map(String));
+  const players = formData.getAll("players").map(String);
+
+  await supabase.from("session_chapters").delete().eq("session_id", sessionId);
+  if (chapters.length > 0) {
+    await supabase.from("session_chapters").insert(chapters.map((chapter_id) => ({ session_id: sessionId, chapter_id })));
+  }
+  await supabase.from("session_attendance").delete().eq("session_id", sessionId);
+  if (players.length > 0) {
+    await supabase
+      .from("session_attendance")
+      .insert(players.map((user_id) => ({ session_id: sessionId, user_id, present: present.has(user_id) })));
+  }
+  revalidatePath(`/c/${campaignId}`, "layout");
+}
+
+/**
+ * Révèle une information à un ou plusieurs joueurs.
+ *
+ * mode « book » : le texte vient du livre, et la fiche du groupe est reliée
+ * à la fiche du livre (le Claude du MJ pourra alors rapprocher les notes).
+ * mode « own_words » : le MJ a reformulé ; aucun lien vers le livre n'est
+ * créé, le vrai nom reste caché.
+ */
+export async function reveal(campaignId: string, formData: FormData) {
+  const { supabase, user } = await requireGm(campaignId);
+  const text = String(formData.get("text") ?? "").trim();
+  const mode = formData.get("mode") === "book" ? "book" : "own_words";
+  const sessionId = String(formData.get("session_id") ?? "") || null;
+  const recipients = formData.getAll("recipients").map(String);
+  const bookEntityId = String(formData.get("book_entity_id") ?? "") || null;
+  const bookSectionId = String(formData.get("book_section_id") ?? "") || null;
+  let tableEntityId = String(formData.get("table_entity_id") ?? "") || null;
+  const newName = String(formData.get("new_entity_name") ?? "").trim();
+  const kindRaw = String(formData.get("new_entity_kind") ?? "npc");
+  const kind = (KINDS as readonly string[]).includes(kindRaw) ? kindRaw : "npc";
+  if (!text || recipients.length === 0) return;
+
+  // Fiche du groupe : existante, ou créée avec le nom choisi par le MJ
+  // (qui peut être une périphrase comme « le grand demi-dragon »).
+  if (!tableEntityId && newName) {
+    const { data: created } = await supabase
+      .from("table_entities")
+      .insert({ campaign_id: campaignId, kind, name: newName, created_by: user.id })
+      .select("id")
+      .single();
+    tableEntityId = created?.id ?? null;
+  }
+
+  if (mode === "book" && tableEntityId && bookEntityId) {
+    await supabase
+      .from("table_entity_links")
+      .upsert({ table_entity_id: tableEntityId, book_entity_id: bookEntityId });
+  }
+
+  const { data: revelation } = await supabase
+    .from("revelations")
+    .insert({
+      campaign_id: campaignId,
+      session_id: sessionId,
+      mode,
+      text,
+      table_entity_id: tableEntityId,
+      book_entity_id: mode === "book" ? bookEntityId : null,
+      book_section_id: bookSectionId,
+      created_by: user.id,
+    })
+    .select("id")
+    .single();
+  if (!revelation) return;
+
+  await supabase
+    .from("revelation_recipients")
+    .insert(recipients.map((user_id) => ({ revelation_id: revelation.id, user_id })));
+
+  revalidatePath(`/c/${campaignId}`, "layout");
+}
+
+/**
+ * Décision du MJ sur une proposition bloquée.
+ * - release : la proposition part chez le joueur telle quelle ;
+ * - keep_words : elle part sans le rattachement au livre (le joueur garde
+ *   ses propres mots) ;
+ * - drop : elle est supprimée.
+ */
+export async function decideProposal(
+  campaignId: string,
+  proposalId: string,
+  decision: "release" | "keep_words" | "drop",
+) {
+  const { supabase } = await requireGm(campaignId);
+  const { data: proposal } = await supabase.from("proposals").select("payload").eq("id", proposalId).single();
+  if (!proposal) return;
+
+  if (decision === "drop") {
+    await supabase.from("proposals").update({ status: "dropped", decided_at: new Date().toISOString() }).eq("id", proposalId);
+  } else if (decision === "keep_words") {
+    const payload = { ...(proposal.payload as Record<string, unknown>) };
+    delete payload.book_entity_id;
+    delete payload.book_name;
+    await supabase.from("proposals").update({ status: "pending", payload, block_reason: null }).eq("id", proposalId);
+  } else {
+    await supabase.from("proposals").update({ status: "pending", block_reason: null }).eq("id", proposalId);
+  }
+  revalidatePath(`/c/${campaignId}/mj/propositions`);
+}
