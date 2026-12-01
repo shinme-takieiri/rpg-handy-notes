@@ -98,9 +98,15 @@ select pg_temp.check((select count(*) from player_revelations) = 1, 'PJ 1 lit sa
 select pg_temp.check((select mode from player_revelations) = 'own_words', 'la révélation est bien « avec mes mots »');
 select pg_temp.check((select count(*) from table_entities) = 1, 'PJ 1 voit les fiches du groupe');
 
-insert into notes (campaign_id, session_id, author_id, visibility, body) values
-  ('10000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000004', :p1, 'private', 'Note privée de PJ 1'),
-  ('10000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000004', :p1, 'group', 'Note partagée de PJ 1');
+insert into notes (id, campaign_id, session_id, author_id, visibility, body) values
+  ('80000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000004', :p1, 'private', 'Note privée de PJ 1 sur @Mystère'),
+  ('80000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000004', :p1, 'group', 'Note partagée de PJ 1 sur @[Le grand demi-dragon]');
+insert into table_entities (id, campaign_id, kind, name, created_by) values
+  ('50000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'npc', 'Mystère', :p1);
+insert into note_mentions values
+  ('80000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000002'),
+  ('80000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000001');
+select pg_temp.check((select count(*) from note_mentions) = 2, 'PJ 1 voit les mentions de ses deux notes');
 insert into interest_points (campaign_id, kind, text, author_id) values
   ('10000000-0000-0000-0000-000000000001', 'question', 'Qui est la reine ?', :p1);
 
@@ -121,6 +127,17 @@ select pg_temp.as_user(:p2);
 
 select pg_temp.check((select count(*) from player_revelations) = 0, 'PJ 2 ne voit pas la révélation faite à PJ 1');
 select pg_temp.check((select count(*) from notes) = 1, 'PJ 2 voit la note partagée de PJ 1, pas la privée');
+select pg_temp.check((select count(*) from note_mentions) = 1, 'PJ 2 ne voit pas les mentions d''une note privée');
+
+do $$ begin
+  begin
+    insert into note_mentions values
+      ('80000000-0000-0000-0000-000000000002', '50000000-0000-0000-0000-000000000002');
+    raise exception 'ÉCHEC : PJ 2 a ajouté une mention à la note de PJ 1';
+  exception when insufficient_privilege then
+    raise notice 'ok : PJ 2 ne peut pas modifier les mentions d''une note d''un autre';
+  end;
+end $$;
 select pg_temp.check((select count(*) from interest_points) = 1, 'PJ 2 voit le point d''intérêt partagé');
 select pg_temp.check((select count(*) from proposals) = 1, 'PJ 2 ne voit pas sa proposition bloquée');
 
@@ -158,3 +175,37 @@ select pg_temp.check((select count(*) from table_entities) = 0, 'un compte exté
 
 reset role;
 \echo 'Tous les tests de cloisonnement passent.'
+
+-- ---------------------------------------------------------------------------
+-- Invitations
+-- ---------------------------------------------------------------------------
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ff');
+do $$ begin
+  begin
+    perform join_campaign('MAUVAIS1');
+    raise exception 'ÉCHEC : un code inconnu a été accepté';
+  exception when raise_exception then
+    if sqlerrm like 'ÉCHEC%' then raise; end if;
+    raise notice 'ok : un code inconnu est refusé';
+  end;
+end $$;
+
+reset role;
+select invite_code as code from campaigns where id = '10000000-0000-0000-0000-000000000001' \gset
+set role authenticated;
+select pg_temp.as_user('00000000-0000-0000-0000-0000000000ff');
+select join_campaign(lower(:'code'), 'PJ 3');
+select pg_temp.check((select role from campaign_members where user_id = '00000000-0000-0000-0000-0000000000ff') = 'player', 'le code d''invitation fait entrer comme joueur');
+select pg_temp.check((select count(*) from book_sections) = 0, 'le nouveau joueur ne lit pas le livre');
+
+do $$ begin
+  begin
+    perform renew_invite_code('10000000-0000-0000-0000-000000000001');
+    raise exception 'ÉCHEC : un joueur a renouvelé le code';
+  exception when raise_exception then
+    if sqlerrm like 'ÉCHEC%' then raise; end if;
+    raise notice 'ok : seul le MJ renouvelle le code';
+  end;
+end $$;
+reset role;

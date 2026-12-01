@@ -1,0 +1,45 @@
+import { sendMagicLink } from "./actions";
+
+const ERRORS: Record<string, string> = {
+  email: "Indique ton adresse e-mail.",
+  envoi: "Le lien n'a pas pu être envoyé. Réessaie dans un instant.",
+  lien: "Ce lien de connexion n'est plus valable. Demandes-en un nouveau.",
+};
+
+export default async function ConnexionPage({ searchParams }: PageProps<"/connexion">) {
+  const params = await searchParams;
+  const sent = params.envoye === "1";
+  const error = typeof params.erreur === "string" ? ERRORS[params.erreur] : undefined;
+
+  return (
+    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-5 py-16">
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-medium uppercase tracking-wide text-[#6B6257]">Carnet de campagne</p>
+        <h1 className="font-serif text-3xl font-bold">Connexion</h1>
+      </div>
+      {sent ? (
+        <p className="rounded-xl border border-[#B9D6D1] bg-[#EAF3F1] p-4 leading-relaxed">
+          C&apos;est envoyé. Ouvre le lien reçu par e-mail sur cet appareil pour te connecter.
+        </p>
+      ) : (
+        <form action={sendMagicLink} className="flex flex-col gap-3">
+          <label htmlFor="email" className="text-sm font-medium">
+            Adresse e-mail
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            className="min-h-12 rounded-xl border border-[#D8D1C4] bg-white px-4 text-base"
+          />
+          {error && <p className="text-sm text-[#8A2B12]">{error}</p>}
+          <button type="submit" className="min-h-12 rounded-xl bg-accent font-semibold text-white">
+            Recevoir un lien de connexion
+          </button>
+        </form>
+      )}
+    </main>
+  );
+}
