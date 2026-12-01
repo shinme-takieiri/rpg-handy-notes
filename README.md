@@ -30,10 +30,15 @@ supabase/tests/          tests du cloisonnement des spoilers
 
 1. `npm install`
 2. Créer un projet sur [supabase.com](https://supabase.com), puis appliquer les migrations de `supabase/migrations/` (avec la CLI Supabase : `supabase db push`, ou en collant le SQL dans l'éditeur SQL du projet).
-3. Copier `.env.example` en `.env.local` et y mettre l'URL et la clé `anon` du projet.
-4. `npm run dev`
+3. Dans Supabase, *Authentication > URL Configuration* : mettre l'adresse du site (en local `http://localhost:3000`) dans *Site URL*, et ajouter `http://localhost:3000/auth/confirm` (plus l'adresse Vercel, une fois en ligne) aux *Redirect URLs*. C'est la page où arrive le lien de connexion envoyé par e-mail.
+4. Copier `.env.example` en `.env.local` et y mettre l'URL et la clé `anon` du projet.
+5. `npm run dev`
 
 ## Tests
+
+```
+npm run test:unit   # repérage des @mentions et #lieux
+```
 
 Les tests du cloisonnement tournent sur un PostgreSQL local, sans Supabase :
 
