@@ -20,11 +20,11 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
     <Banner />
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col gap-6 px-5 py-10">
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-[#6E5A50]">Carnet de campagne</p>
+        <p className="text-xs font-medium uppercase tracking-wide text-muted">Carnet de campagne</p>
         <h1 className="font-serif text-3xl font-bold">Connexion</h1>
       </div>
       {sent ? (
-        <p className="rounded-xl border border-[#C5D0BC] bg-[#E9EEE4] p-4 leading-relaxed">
+        <p className="rounded-xl border border-sage-line bg-sage-wash p-4 leading-relaxed">
           C&apos;est envoyé. Ouvre le lien reçu par e-mail sur cet appareil pour te connecter.
         </p>
       ) : (
@@ -38,12 +38,12 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
             type="email"
             required
             autoComplete="email"
-            className="min-h-12 rounded-xl border border-[#D9C9AE] bg-white px-4 text-base"
+            className="min-h-12 rounded-xl border border-line-strong bg-card px-4 text-base"
           />
           {error && (
-            <p className="text-sm text-[#8A2B12]">
+            <p className="text-sm text-danger">
               {error}
-              {detail && <span className="block text-xs text-[#6E5A50]">Code : {detail}</span>}
+              {detail && <span className="block text-xs text-muted">Code : {detail}</span>}
             </p>
           )}
           <SubmitButton className="min-h-12 rounded-xl bg-accent font-semibold text-white">

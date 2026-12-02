@@ -11,7 +11,7 @@ const ERRORS: Record<string, string> = {
   code: "Ce code d'invitation n'est pas reconnu.",
 };
 
-const input = "min-h-12 rounded-xl border border-[#D9C9AE] bg-white px-4 text-base";
+const input = "min-h-12 rounded-xl border border-line-strong bg-card px-4 text-base";
 const primary = "min-h-12 rounded-xl bg-accent px-4 font-semibold text-white";
 
 export default async function CampagnesPage({ searchParams }: PageProps<"/campagnes">) {
@@ -31,13 +31,13 @@ export default async function CampagnesPage({ searchParams }: PageProps<"/campag
       <header className="flex items-baseline justify-between gap-4">
         <h1 className="font-serif text-3xl font-bold">Mes campagnes</h1>
         <form action={signOut}>
-          <SubmitButton className="min-h-11 text-sm text-[#4A3A33] underline">
+          <SubmitButton className="min-h-11 text-sm text-ink-soft underline">
             Se déconnecter
           </SubmitButton>
         </form>
       </header>
 
-      {error && <p className="rounded-xl bg-[#F6E6D6] p-3 text-sm text-[#5A3210]">{error}</p>}
+      {error && <p className="rounded-xl bg-amber-wash p-3 text-sm text-amber-deep">{error}</p>}
 
       <ul className="flex flex-col gap-3">
         {(memberships ?? []).map((m) => {
@@ -47,10 +47,10 @@ export default async function CampagnesPage({ searchParams }: PageProps<"/campag
             <li key={c.id}>
               <Link
                 href={`/c/${c.id}`}
-                className="flex min-h-14 items-center justify-between rounded-xl border border-[#E6D8BF] bg-white px-4"
+                className="flex min-h-14 items-center justify-between rounded-xl border border-line bg-card px-4 lift"
               >
                 <span className="font-semibold">{c.name}</span>
-                <span className="text-sm text-[#6E5A50]">
+                <span className="text-sm text-muted">
                   {m.role === "gm" ? "MJ" : (m.character_name ?? "Joueur")}
                 </span>
               </Link>
@@ -58,7 +58,7 @@ export default async function CampagnesPage({ searchParams }: PageProps<"/campag
           );
         })}
         {(memberships ?? []).length === 0 && (
-          <li className="text-[#4A3A33]">Aucune campagne pour l&apos;instant. Rejoins-en une avec un code, ou crée la tienne.</li>
+          <li className="text-ink-soft">Aucune campagne pour l&apos;instant. Rejoins-en une avec un code, ou crée la tienne.</li>
         )}
       </ul>
 

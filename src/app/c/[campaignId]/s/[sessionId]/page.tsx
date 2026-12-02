@@ -35,18 +35,18 @@ export default async function SessionPage({ params }: PageProps<"/c/[campaignId]
       <header className="flex flex-col gap-1">
         <Link href={`/c/${campaignId}`} className="min-h-6 text-sm">‹ Campagne</Link>
         <h1 className="font-serif text-3xl font-bold">Session {session.number}</h1>
-        {session.title && <p className="text-[#4A3A33]">{session.title}</p>}
+        {session.title && <p className="text-ink-soft">{session.title}</p>}
       </header>
 
       <NoteEditor entities={(entities ?? []) as TableEntity[]} action={saveNote.bind(null, campaignId, sessionId)} />
 
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">Mes notes</h2>
-        {mine.length === 0 && <p className="text-sm text-[#6E5A50]">Rien encore pour cette session.</p>}
+        {mine.length === 0 && <p className="text-sm text-muted">Rien encore pour cette session.</p>}
         {mine.map((n) => (
-          <article key={n.id} className="flex flex-col gap-2 rounded-xl border border-[#E6D8BF] bg-white p-4">
+          <article key={n.id} className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4">
             <NoteBody text={n.body} />
-            <span className="text-xs text-[#6E5A50]">{n.visibility === "private" ? "Privé" : "Partagé au groupe"}</span>
+            <span className="text-xs text-muted">{n.visibility === "private" ? "Privé" : "Partagé au groupe"}</span>
           </article>
         ))}
       </section>
@@ -55,9 +55,9 @@ export default async function SessionPage({ params }: PageProps<"/c/[campaignId]
         <section className="flex flex-col gap-3">
           <h2 className="font-semibold">Notes partagées par la table</h2>
           {others.map((n) => (
-            <article key={n.id} className="flex flex-col gap-2 rounded-xl border border-[#E6D8BF] bg-white p-4">
+            <article key={n.id} className="flex flex-col gap-2 rounded-xl border border-line bg-card p-4">
               <NoteBody text={n.body} />
-              <span className="text-xs text-[#6E5A50]">
+              <span className="text-xs text-muted">
                 {authorName(n.author_id)}
                 {n.visibility === "private" ? " · privé (visible car tu es MJ)" : ""}
               </span>

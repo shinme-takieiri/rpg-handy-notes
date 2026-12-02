@@ -19,3 +19,7 @@ Repères utilisés dans `sections.py` (propres à cette édition) :
 - découpage en chapitres d'après le sommaire (`CHAPTERS`).
 
 Les fichiers SQL visent la campagne nommée exactement « La Tyrannie des Dragons » et s'arrêtent s'il y en a zéro ou plusieurs. On peut les relancer : chapitres et fiches sont mis à jour, les sections d'un chapitre sont remplacées.
+
+## Origines et conditions
+
+`python3 gen_origines.py <dossier>` écrit le fichier 6 : origine (chapitre, scène, page) et conditions par défaut de chaque section et de chaque fiche. Il ne remplit que les valeurs vides.

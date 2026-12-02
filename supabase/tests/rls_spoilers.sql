@@ -49,6 +49,10 @@ insert into book_sections (chapter_id, position, kind, title, body) values
 insert into book_entities (id, campaign_id, kind, name, description) values
   ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'npc', 'Langdedrosa Cyanwrath', 'Demi-dragon bleu, champion du culte');
 insert into book_entity_aliases values ('30000000-0000-0000-0000-000000000001', 'le demi-dragon');
+-- Une fiche du livre que la table n'a pas encore découverte.
+insert into book_entities (id, campaign_id, kind, name, description, origin, reveal_condition) values
+  ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'location', 'Château Naerytar', 'Repaire du culte',
+   'Ch. 6', 'Si les personnages suivent la caravane');
 
 insert into sessions (id, campaign_id, number) values
   ('40000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 1),
@@ -97,6 +101,10 @@ select pg_temp.check((select count(*) from revelations) = 0, 'PJ 1 n''a pas acc�
 select pg_temp.check((select count(*) from player_revelations) = 1, 'PJ 1 lit sa révélation via la vue');
 select pg_temp.check((select mode from player_revelations) = 'own_words', 'la révélation est bien « avec mes mots »');
 select pg_temp.check((select count(*) from table_entities) = 1, 'PJ 1 voit les fiches du groupe');
+select pg_temp.check(
+  (select unknown from unknown_entity_counts('10000000-0000-0000-0000-000000000001') where kind = 'location') = 1
+  and not exists (select 1 from unknown_entity_counts('10000000-0000-0000-0000-000000000001') where kind = 'npc'),
+  'PJ 1 sait combien de fiches restent inconnues, sans rien d''autre');
 
 insert into notes (id, campaign_id, session_id, author_id, visibility, body) values
   ('80000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000004', :p1, 'private', 'Note privée de PJ 1 sur @Mystère'),
@@ -172,6 +180,7 @@ select pg_temp.as_user(:out);
 select pg_temp.check((select count(*) from campaigns) = 0, 'un compte extérieur ne voit pas la campagne');
 select pg_temp.check((select count(*) from notes) = 0, 'un compte extérieur ne voit aucune note');
 select pg_temp.check((select count(*) from table_entities) = 0, 'un compte extérieur ne voit aucune fiche');
+select pg_temp.check((select count(*) from unknown_entity_counts('10000000-0000-0000-0000-000000000001')) = 0, 'un compte extérieur ne connaît pas le nombre de fiches inconnues');
 
 reset role;
 \echo 'Tous les tests de cloisonnement passent.'

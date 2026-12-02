@@ -6,27 +6,63 @@
 :root {
   --background: #f6efe3;
   --foreground: #3a2a25;
+  --ink-soft: #4a3a33;
+  --muted: #6e5a50;
+  --card: #fffdf8;
+  --wash: #efe4d0;
+  --line: #e6d8bf;
+  --line-strong: #d9c9ae;
   --accent: #7a2e3a;
+  --accent-wash: #efe0e2;
   --gold: #b08a3e;
   --sage: #4f6247;
+  --sage-wash: #e9eee4;
+  --sage-line: #c5d0bc;
+  --amber: #8a4b12;
+  --amber-deep: #5a3210;
+  --amber-wash: #f6e6d6;
+  --amber-line: #e9c9a8;
+  --plum: #6a3f8f;
+  --plum-wash: #f3eef8;
+  --plum-line: #d9cbe6;
+  --danger: #8a2b12;
+  /* Bleu nuit du bandeau : réservé à ce qui relève du MJ. */
+  --night: #25304a;
+  --night-wash: #e6e9f1;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink-soft: var(--ink-soft);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-wash: var(--wash);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
+  --color-accent-wash: var(--accent-wash);
   --color-gold: var(--gold);
   --color-sage: var(--sage);
-  --font-sans: var(--font-body);
+  --color-sage-wash: var(--sage-wash);
+  --color-sage-line: var(--sage-line);
+  --color-amber: var(--amber);
+  --color-amber-deep: var(--amber-deep);
+  --color-amber-wash: var(--amber-wash);
+  --color-amber-line: var(--amber-line);
+  --color-plum: var(--plum);
+  --color-plum-wash: var(--plum-wash);
+  --color-plum-line: var(--plum-line);
+  --color-danger: var(--danger);
+  --color-night: var(--night);
+  --color-night-wash: var(--night-wash);
+  /* Interface en police sans empattement, titres et lecture en Garamond. */
+  --font-sans: var(--font-ui);
   --font-serif: var(--font-title);
+  --font-read: var(--font-body);
 }
 
 @layer base {
-html {
-  /* EB Garamond est plus petit à taille égale qu'une police sans empattement. */
-  font-size: 112.5%;
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
@@ -35,6 +71,20 @@ body {
 h1,
 h2 {
   color: var(--accent);
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+h2 {
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+/* Textes longs : notes, texte du livre, révélations. */
+textarea,
+.font-read {
+  font-family: var(--font-body);
+  font-size: 1.14em;
+  line-height: 1.55;
 }
 
 a {
@@ -74,4 +124,32 @@ select:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+}
+
+/* Cartes cliquables : au survol, la carte se soulève, grossit un peu et
+   prend un halo doré. Sans mouvement si l'appareil le demande. */
+.lift {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+  box-shadow: 0 1px 2px rgb(58 42 37 / 0.06);
+}
+.lift:hover,
+.lift:focus-visible {
+  transform: translateY(-2px) scale(1.015);
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 1px var(--gold),
+    0 8px 24px rgb(176 138 62 / 0.28);
+}
+a.lift:active {
+  transform: scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift:hover,
+  .lift:focus-visible {
+    transform: none;
+  }
 }

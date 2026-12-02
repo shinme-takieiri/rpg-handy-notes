@@ -3,7 +3,7 @@
 export default function Loading() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 items-center justify-center px-5 py-16">
-      <p className="text-sm text-[#6E5A50]" role="status">Chargement…</p>
+      <p className="text-sm text-muted" role="status">Chargement…</p>
     </main>
   );
 }
