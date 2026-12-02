@@ -11,12 +11,15 @@ export default async function SessionPage({ params }: PageProps<"/c/[campaignId]
   const { campaignId, sessionId } = await params;
   const { supabase, user } = await requireUser();
 
-  const [{ data: session }, { data: notes }, { data: entities }, { data: members }] = await Promise.all([
+  const [{ data: session }, { data: notes }, { data: entities }, { data: members }, { data: given }] = await Promise.all([
     supabase.from("sessions").select("id, number, played_on, title").eq("id", sessionId).eq("campaign_id", campaignId).maybeSingle(),
     // RLS : mes notes, les notes partagées des autres, et tout pour le MJ.
     supabase.from("notes").select("id, author_id, visibility, body, created_at").eq("session_id", sessionId).order("created_at"),
     supabase.from("table_entities").select("id, kind, name, aliases").eq("campaign_id", campaignId),
     supabase.from("campaign_members").select("user_id, role, character_name").eq("campaign_id", campaignId),
+    // Ce que le MJ m'a révélé pendant cette session (la vue ne montre à
+    // chacun que ses propres révélations, jamais le livre).
+    supabase.from("player_revelations").select("id, text, table_entity_id").eq("session_id", sessionId).order("created_at"),
   ]);
   if (!session) notFound();
 
@@ -37,6 +40,25 @@ export default async function SessionPage({ params }: PageProps<"/c/[campaignId]
         <h1 className="font-serif text-3xl font-bold">Session {session.number}</h1>
         {session.title && <p className="text-ink-soft">{session.title}</p>}
       </header>
+
+      {(given ?? []).length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="font-semibold">Révélé par le MJ</h2>
+          {(given ?? []).map((r) => {
+            const entity = (entities ?? []).find((e) => e.id === r.table_entity_id);
+            return (
+              <article key={r.id} className="flex flex-col gap-1 rounded-xl border border-sage-line bg-sage-wash p-4">
+                <p className="font-read">{r.text}</p>
+                {entity && (
+                  <Link href={`/c/${campaignId}/carnets/${entity.id}`} className="self-start text-sm font-semibold underline">
+                    Fiche : {entity.name}
+                  </Link>
+                )}
+              </article>
+            );
+          })}
+        </section>
+      )}
 
       <NoteEditor entities={(entities ?? []) as TableEntity[]} action={saveNote.bind(null, campaignId, sessionId)} />
 

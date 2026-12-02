@@ -49,7 +49,7 @@ export function RevealForm(props: Props) {
               </label>
             ))}
           </div>
-          {players.length === 0 && <p className="text-sm text-muted">Aucun joueur n&apos;a encore rejoint la campagne.</p>}
+          {players.length === 0 && <p className="text-sm text-muted">Aucun joueur n&apos;a encore rejoint la campagne : la révélation remplit quand même les carnets, et tu la vois dans « Vue joueurs ».</p>}
           <p className="text-xs text-muted">Cochés par défaut : les présents de la session en cours.</p>
         </fieldset>
 
@@ -57,13 +57,13 @@ export function RevealForm(props: Props) {
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-1 text-sm font-semibold">Ce qui est révélé</legend>
             <label className="flex min-h-10 items-center gap-2 text-sm">
-              <input type="radio" name="mode" value="book" className="h-4 w-4 accent-accent" /> Le texte et le nom du livre
+              <input type="radio" name="mode" value="book" defaultChecked={Boolean(bookEntityId)} className="h-4 w-4 accent-accent" /> Le texte et le nom du livre
             </label>
-            <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
-              <input type="radio" name="mode" value="own_words" defaultChecked className="h-4 w-4 accent-accent" /> Avec mes propres mots
+            <label className="flex min-h-10 items-center gap-2 text-sm">
+              <input type="radio" name="mode" value="own_words" defaultChecked={!bookEntityId} className="h-4 w-4 accent-accent" /> Avec mes propres mots
             </label>
             <p className="text-xs text-muted">
-              Avec tes mots, le vrai nom reste caché : donne ci-dessous le nom que verront les joueurs. Claude ne reliera pas leurs notes à la fiche du livre.
+              Avec tes mots, le vrai nom reste caché : donne ci-dessous le nom que verront les joueurs (sans nom, la fiche s&apos;appellera « Personnage mystérieux », « Lieu mystérieux »…). Claude ne reliera pas leurs notes à la fiche du livre.
             </p>
           </fieldset>
         )}

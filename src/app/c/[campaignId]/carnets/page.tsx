@@ -9,10 +9,9 @@ import {
   UnknownCard,
   ViewSwitch,
   type CarnetView,
-  type RevealStatus,
 } from "@/components/carnets";
 import { KIND_LABELS, KIND_ORDER } from "@/lib/labels";
-import { defaultOrigin, loadBookEntities } from "@/lib/gm";
+import { defaultOrigin, linkedTableIds, loadBookEntities, makeRevealStatus } from "@/lib/gm";
 import type { EntityKind, TableEntity } from "@/lib/types";
 
 export default async function CarnetsPage({ params, searchParams }: PageProps<"/c/[campaignId]/carnets">) {
@@ -97,21 +96,14 @@ export default async function CarnetsPage({ params, searchParams }: PageProps<"/
 // l'information, à quelles conditions la donner, et ce que la table en sait.
 async function GmView({ campaignId, kind, tableEntities }: { campaignId: string; kind: EntityKind; tableEntities: TableEntity[] }) {
   const { supabase } = await requireUser();
-  const [book, { data: chapters }, { data: links }] = await Promise.all([
+  const [book, { data: chapters }, { data: links }, { data: revelations }] = await Promise.all([
     loadBookEntities(supabase, campaignId),
     supabase.from("chapters").select("id, position, title").eq("campaign_id", campaignId),
     supabase.from("table_entity_links").select("*"),
+    supabase.from("revelations").select("book_entity_id, table_entity_id").eq("campaign_id", campaignId),
   ]);
-  const byId = new Map(tableEntities.map((t) => [t.id, t]));
-  const status = (bookEntityId: string, bookName: string): RevealStatus => {
-    const link = ((links ?? []) as { table_entity_id: string; book_entity_id: string; hidden?: boolean }[]).find(
-      (l) => l.book_entity_id === bookEntityId && byId.has(l.table_entity_id),
-    );
-    if (!link) return { state: "hidden" };
-    const as = byId.get(link.table_entity_id)!.name;
-    return link.hidden || as !== bookName ? { state: "own_words", as } : { state: "known", as };
-  };
-  const linked = new Set((links ?? []).map((l: { table_entity_id: string }) => l.table_entity_id));
+  const status = makeRevealStatus(tableEntities, links ?? [], revelations ?? []);
+  const linked = linkedTableIds(links ?? [], revelations ?? []);
   const list = book.filter((e) => e.kind === kind);
   const tableOnly = tableEntities.filter((t) => t.kind === kind && !linked.has(t.id));
 
@@ -133,7 +125,7 @@ async function GmView({ campaignId, kind, tableEntities }: { campaignId: string;
               description={e.description}
               origin={e.origin || defaultOrigin(chapters ?? [], e.first_chapter_id)}
               condition={e.reveal_condition}
-              status={status(e.id, e.name)}
+              status={status(e)}
             />
           ))}
         </div>

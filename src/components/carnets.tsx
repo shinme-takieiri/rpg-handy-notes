@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { KindIcon, UnknownIcon } from "@/components/icons";
 import { KIND_LABELS, KIND_ORDER, UNKNOWN_LABELS } from "@/lib/labels";
+import type { RevealStatus } from "@/lib/gm";
 import type { EntityKind } from "@/lib/types";
 
 export type CarnetView = "joueurs" | "mj";
@@ -108,11 +109,6 @@ export function UnknownCard({ kind }: { kind: EntityKind }) {
     </div>
   );
 }
-
-export type RevealStatus =
-  | { state: "hidden" }
-  | { state: "known"; as: string }
-  | { state: "own_words"; as: string };
 
 export function StatusBadge({ status }: { status: RevealStatus }) {
   if (status.state === "hidden")
