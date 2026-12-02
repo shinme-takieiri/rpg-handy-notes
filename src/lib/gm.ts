@@ -99,3 +99,38 @@ export function defaultOrigin(chapters: { id: string; position: number; title: s
   const c = chapters.find((ch) => ch.id === chapterId);
   return c ? `Chapitre ${c.position} · ${c.title}` : "";
 }
+
+export type RevealStatus =
+  | { state: "hidden" }
+  | { state: "known"; as: string; tableEntityId: string }
+  | { state: "own_words"; as: string; tableEntityId: string };
+
+interface LinkRow { table_entity_id: string; book_entity_id: string; hidden?: boolean }
+interface RevelationRow { book_entity_id: string | null; table_entity_id: string | null; mode?: string }
+
+// Ce que la table sait d'une fiche du livre : d'après le lien fiche du
+// groupe / fiche du livre, ou à défaut d'après les révélations faites.
+export function makeRevealStatus(
+  tableEntities: { id: string; name: string }[],
+  links: LinkRow[],
+  revelations: RevelationRow[],
+) {
+  const byId = new Map(tableEntities.map((t) => [t.id, t]));
+  return (book: { id: string; name: string }): RevealStatus => {
+    const link = links.find((l) => l.book_entity_id === book.id && byId.has(l.table_entity_id));
+    const viaRevelation = revelations.find((r) => r.book_entity_id === book.id && r.table_entity_id && byId.has(r.table_entity_id));
+    const tableEntityId = link?.table_entity_id ?? viaRevelation?.table_entity_id;
+    if (!tableEntityId) return { state: "hidden" };
+    const as = byId.get(tableEntityId)!.name;
+    const ownWords = link ? link.hidden || as !== book.name : as !== book.name;
+    return { state: ownWords ? "own_words" : "known", as, tableEntityId };
+  };
+}
+
+// Fiches du groupe rattachées à une fiche du livre (lien ou révélation).
+export function linkedTableIds(links: LinkRow[], revelations: RevelationRow[]) {
+  return new Set([
+    ...links.map((l) => l.table_entity_id),
+    ...revelations.filter((r) => r.book_entity_id && r.table_entity_id).map((r) => r.table_entity_id as string),
+  ]);
+}

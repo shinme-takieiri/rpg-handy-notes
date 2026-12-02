@@ -57,7 +57,7 @@ export default async function ApercuPage({ searchParams }: PageProps<"/apercu">)
                 description="Gouverneur du bourg, blessé pendant l'attaque. Il engage le groupe."
                 origin="Chapitre 1 · Le bourg en flammes · scène « Le donjon » · p. 12"
                 condition="Si les personnages demandent qui commande, on les dirige vers lui."
-                status={{ state: "own_words", as: "Le vieux gouverneur" }}
+                status={{ state: "own_words", as: "Le vieux gouverneur", tableEntityId: "demo" }}
               />
               <GmEntityCard
                 href="#"
@@ -75,7 +75,7 @@ export default async function ApercuPage({ searchParams }: PageProps<"/apercu">)
                 description="Repaire du culte au milieu du marais."
                 origin="Chapitre 6 · Le fort · p. 64"
                 condition="Une fois que les personnages ont suivi la caravane jusqu'au bout."
-                status={{ state: "known", as: "Fort des Brumes" }}
+                status={{ state: "known", as: "Fort des Brumes", tableEntityId: "demo" }}
               />
             </div>
             <InfoContext origin="Exemple de bloc seul" condition="" note="Note libre du MJ." />

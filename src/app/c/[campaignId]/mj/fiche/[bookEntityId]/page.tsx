@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CampaignNav } from "@/components/CampaignNav";
 import { ContextForm } from "@/components/ContextForm";
-import { InfoContext, StatusBadge, type RevealStatus } from "@/components/carnets";
+import { InfoContext, StatusBadge } from "@/components/carnets";
 import { KindIcon } from "@/components/icons";
 import { RevealForm } from "@/components/RevealForm";
 import { KIND_LABELS } from "@/lib/labels";
-import { defaultOrigin, loadBookEntities, loadGmContext, playerLabel, requireGm } from "@/lib/gm";
+import { defaultOrigin, loadBookEntities, loadGmContext, makeRevealStatus, playerLabel, requireGm } from "@/lib/gm";
 import type { TableEntity } from "@/lib/types";
 import { saveEntityContext } from "../../actions";
 
@@ -31,13 +31,8 @@ export default async function FicheLivrePage({ params, searchParams }: PageProps
   if (!entity) notFound();
 
   const tableEntities = ctx.entities as TableEntity[];
-  const link = ((links ?? []) as { table_entity_id: string; hidden?: boolean }[])[0];
-  const tableEntity = link ? tableEntities.find((t) => t.id === link.table_entity_id) : undefined;
-  const status: RevealStatus = !tableEntity
-    ? { state: "hidden" }
-    : link.hidden || tableEntity.name !== entity.name
-      ? { state: "own_words", as: tableEntity.name }
-      : { state: "known", as: tableEntity.name };
+  const status = makeRevealStatus(tableEntities, links ?? [], revelations ?? [])(entity);
+  const tableEntity = status.state === "hidden" ? undefined : tableEntities.find((t) => t.id === status.tableEntityId);
   const given = (revelations ?? []).filter(
     (r) => r.book_entity_id === entity.id || (tableEntity && r.table_entity_id === tableEntity.id),
   );

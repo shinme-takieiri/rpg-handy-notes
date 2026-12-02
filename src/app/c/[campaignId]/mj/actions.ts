@@ -4,6 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireGm } from "@/lib/gm";
 
+const MYSTERY_NAMES = {
+  npc: "Personnage mystérieux",
+  location: "Lieu mystérieux",
+  faction: "Faction mystérieuse",
+  item: "Objet mystérieux",
+  creature: "Créature mystérieuse",
+} as const;
+
 const KINDS = ["npc", "location", "faction", "item", "creature"] as const;
 
 export async function createChapter(campaignId: string, formData: FormData) {
@@ -56,18 +64,43 @@ export async function reveal(campaignId: string, formData: FormData) {
   const newName = String(formData.get("new_entity_name") ?? "").trim();
   const kindRaw = String(formData.get("new_entity_kind") ?? "npc");
   const kind = (KINDS as readonly string[]).includes(kindRaw) ? kindRaw : "npc";
-  if (!text || recipients.length === 0) return;
+  if (!text) return;
+  if (recipients.length === 0) {
+    // Sans destinataire coché, on ne révèle rien, sauf si aucun joueur n'a
+    // encore rejoint la campagne : le MJ prépare alors les carnets seul.
+    const { count } = await supabase
+      .from("campaign_members")
+      .select("user_id", { count: "exact", head: true })
+      .eq("campaign_id", campaignId)
+      .eq("role", "player");
+    if (count) return;
+  }
 
   // Fiche du groupe : existante, ou créée avec le nom choisi par le MJ
   // (qui peut être une périphrase comme « le grand demi-dragon »). En mode
   // « livre » sans nom saisi, la fiche prend le nom du livre.
   let newKind = kind;
   let name = newName;
-  if (!tableEntityId && !name && mode === "book" && bookEntityId) {
+  if (!tableEntityId && !name && bookEntityId) {
     const { data: book } = await supabase.from("book_entities").select("kind, name").eq("id", bookEntityId).maybeSingle();
-    if (book) {
+    if (book && mode === "book") {
       name = book.name;
       newKind = book.kind;
+    } else if (book) {
+      // Avec les mots du MJ et sans nom saisi : un nom neutre, que les
+      // joueurs pourront compléter, pour que la révélation ait sa fiche.
+      newKind = book.kind;
+      const base = MYSTERY_NAMES[newKind as keyof typeof MYSTERY_NAMES];
+      const { data: taken } = await supabase
+        .from("table_entities")
+        .select("name")
+        .eq("campaign_id", campaignId)
+        .eq("kind", newKind)
+        .ilike("name", `${base}%`);
+      const names = new Set((taken ?? []).map((t) => t.name.toLowerCase()));
+      let n = 1;
+      name = base;
+      while (names.has(name.toLowerCase())) name = `${base} ${++n}`;
     }
   }
   if (!tableEntityId && name) {
@@ -114,7 +147,9 @@ export async function reveal(campaignId: string, formData: FormData) {
       mode,
       text,
       table_entity_id: tableEntityId,
-      book_entity_id: mode === "book" ? bookEntityId : null,
+      // Référence au livre : lue par le MJ seulement (la vue des joueurs ne
+      // l'expose pas), utile pour l'état « révélé » même avec ses mots.
+      book_entity_id: bookEntityId,
       book_section_id: bookSectionId,
       created_by: user.id,
     })
@@ -122,9 +157,11 @@ export async function reveal(campaignId: string, formData: FormData) {
     .single();
   if (!revelation) return;
 
-  await supabase
-    .from("revelation_recipients")
-    .insert(recipients.map((user_id) => ({ revelation_id: revelation.id, user_id })));
+  if (recipients.length > 0) {
+    await supabase
+      .from("revelation_recipients")
+      .insert(recipients.map((user_id) => ({ revelation_id: revelation.id, user_id })));
+  }
 
   revalidatePath(`/c/${campaignId}`, "layout");
 }
