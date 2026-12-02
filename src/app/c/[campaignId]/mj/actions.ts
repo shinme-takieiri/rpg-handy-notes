@@ -59,20 +59,51 @@ export async function reveal(campaignId: string, formData: FormData) {
   if (!text || recipients.length === 0) return;
 
   // Fiche du groupe : existante, ou créée avec le nom choisi par le MJ
-  // (qui peut être une périphrase comme « le grand demi-dragon »).
-  if (!tableEntityId && newName) {
-    const { data: created } = await supabase
+  // (qui peut être une périphrase comme « le grand demi-dragon »). En mode
+  // « livre » sans nom saisi, la fiche prend le nom du livre.
+  let newKind = kind;
+  let name = newName;
+  if (!tableEntityId && !name && mode === "book" && bookEntityId) {
+    const { data: book } = await supabase.from("book_entities").select("kind, name").eq("id", bookEntityId).maybeSingle();
+    if (book) {
+      name = book.name;
+      newKind = book.kind;
+    }
+  }
+  if (!tableEntityId && name) {
+    const { data: existing } = await supabase
       .from("table_entities")
-      .insert({ campaign_id: campaignId, kind, name: newName, created_by: user.id })
       .select("id")
-      .single();
-    tableEntityId = created?.id ?? null;
+      .eq("campaign_id", campaignId)
+      .eq("kind", newKind)
+      .ilike("name", name.replace(/[%_\\]/g, "\\$&"))
+      .limit(1)
+      .maybeSingle();
+    if (existing) {
+      tableEntityId = existing.id;
+    } else {
+      const { data: created } = await supabase
+        .from("table_entities")
+        .insert({ campaign_id: campaignId, kind: newKind, name, created_by: user.id })
+        .select("id")
+        .single();
+      tableEntityId = created?.id ?? null;
+    }
   }
 
-  if (mode === "book" && tableEntityId && bookEntityId) {
-    await supabase
-      .from("table_entity_links")
-      .upsert({ table_entity_id: tableEntityId, book_entity_id: bookEntityId });
+  // Lien fiche du groupe / fiche du livre. Avec les mots du MJ, le lien est
+  // « caché » : la fiche n'est plus inconnue dans les carnets, mais le vrai
+  // nom reste secret et Claude ne s'en sert pas pour rapprocher les notes.
+  if (tableEntityId && bookEntityId) {
+    if (mode === "book") {
+      const link = { table_entity_id: tableEntityId, book_entity_id: bookEntityId };
+      const { error } = await supabase.from("table_entity_links").upsert({ ...link, hidden: false });
+      if (error) await supabase.from("table_entity_links").upsert(link);
+    } else {
+      await supabase
+        .from("table_entity_links")
+        .upsert({ table_entity_id: tableEntityId, book_entity_id: bookEntityId, hidden: true }, { ignoreDuplicates: true });
+    }
   }
 
   const { data: revelation } = await supabase
@@ -96,6 +127,32 @@ export async function reveal(campaignId: string, formData: FormData) {
     .insert(recipients.map((user_id) => ({ revelation_id: revelation.id, user_id })));
 
   revalidatePath(`/c/${campaignId}`, "layout");
+}
+
+const CONTEXT_FIELDS = ["origin", "reveal_condition", "gm_note"] as const;
+
+function contextFrom(formData: FormData) {
+  return Object.fromEntries(CONTEXT_FIELDS.map((f) => [f, String(formData.get(f) ?? "").trim()]));
+}
+
+// Le MJ corrige à la main l'origine, les conditions et les détails d'une
+// fiche du livre.
+export async function saveEntityContext(campaignId: string, bookEntityId: string, formData: FormData) {
+  const { supabase } = await requireGm(campaignId);
+  await supabase
+    .from("book_entities")
+    .update({ description: String(formData.get("description") ?? "").trim(), ...contextFrom(formData) })
+    .eq("id", bookEntityId)
+    .eq("campaign_id", campaignId);
+  revalidatePath(`/c/${campaignId}`, "layout");
+}
+
+// Même chose pour une section du livre (la base vérifie que la section
+// appartient bien à une campagne dont l'utilisateur est MJ).
+export async function saveSectionContext(campaignId: string, sectionId: string, formData: FormData) {
+  const { supabase } = await requireGm(campaignId);
+  await supabase.from("book_sections").update(contextFrom(formData)).eq("id", sectionId);
+  revalidatePath(`/c/${campaignId}/mj`, "layout");
 }
 
 /**

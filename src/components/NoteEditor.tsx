@@ -67,12 +67,12 @@ export function NoteEditor({ entities, action }: Props) {
       }}
       className="flex flex-col gap-3"
     >
-      <div role="radiogroup" aria-label="Visibilité de la note" className="grid grid-cols-2 rounded-xl bg-[#EFE4D0] p-1">
+      <div role="radiogroup" aria-label="Visibilité de la note" className="grid grid-cols-2 rounded-xl bg-wash p-1">
         {(["private", "group"] as const).map((v) => (
           <label
             key={v}
             className={`flex min-h-10 cursor-pointer items-center justify-center rounded-lg text-sm ${
-              visibility === v ? "bg-white font-semibold shadow-sm" : "text-[#4A3A33]"
+              visibility === v ? "bg-card font-semibold shadow-sm" : "text-ink-soft"
             }`}
           >
             <input
@@ -88,7 +88,7 @@ export function NoteEditor({ entities, action }: Props) {
         ))}
       </div>
 
-      <label htmlFor="body" className="text-sm font-medium text-[#6E5A50]">
+      <label htmlFor="body" className="text-sm font-medium text-muted">
         Notes en vrac. Tape @ pour un personnage, # pour un lieu, & pour une faction ou un groupe.
       </label>
       <div className="relative">
@@ -103,19 +103,19 @@ export function NoteEditor({ entities, action }: Props) {
             setCaret(e.target.selectionStart);
           }}
           onSelect={(e) => setCaret(e.currentTarget.selectionStart)}
-          className="w-full rounded-xl border border-[#E6D8BF] bg-white p-4 text-base leading-relaxed"
+          className="w-full rounded-xl border border-line bg-card p-4 text-base leading-relaxed"
         />
         {token && token.prefix && (
-          <ul role="listbox" aria-label="Suggestions" className="absolute inset-x-2 top-full z-10 mt-1 flex flex-col rounded-xl border border-[#D9C9AE] bg-white p-1 shadow-lg">
+          <ul role="listbox" aria-label="Suggestions" className="absolute inset-x-2 top-full z-10 mt-1 flex flex-col rounded-xl border border-line-strong bg-card p-1 shadow-lg">
             {suggestions.map((e) => (
               <li key={e.id}>
                 <button
                   type="button"
                   onClick={() => insert(token.sigil, e.name)}
-                  className="flex min-h-11 w-full flex-col justify-center rounded-lg px-3 text-left hover:bg-[#F1E8D8]"
+                  className="flex min-h-11 w-full flex-col justify-center rounded-lg px-3 text-left hover:bg-wash"
                 >
                   <span className="font-semibold">{e.name}</span>
-                  {e.aliases.length > 0 && <span className="text-xs text-[#6E5A50]">aussi : {e.aliases.join(", ")}</span>}
+                  {e.aliases.length > 0 && <span className="text-xs text-muted">aussi : {e.aliases.join(", ")}</span>}
                 </button>
               </li>
             ))}
@@ -123,7 +123,7 @@ export function NoteEditor({ entities, action }: Props) {
               <button
                 type="button"
                 onClick={() => insert(token.sigil, token.prefix)}
-                className="min-h-11 w-full rounded-lg px-3 text-left font-medium text-accent hover:bg-[#F1E8D8]"
+                className="min-h-11 w-full rounded-lg px-3 text-left font-medium text-accent hover:bg-wash"
               >
                 + Nouvelle fiche « {token.prefix} »
               </button>
@@ -133,13 +133,13 @@ export function NoteEditor({ entities, action }: Props) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => addSigil("@")} className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3 text-sm">
+        <button type="button" onClick={() => addSigil("@")} className="min-h-11 rounded-xl border border-line-strong bg-card px-3 text-sm">
           @ Personnage
         </button>
-        <button type="button" onClick={() => addSigil("#")} className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3 text-sm">
+        <button type="button" onClick={() => addSigil("#")} className="min-h-11 rounded-xl border border-line-strong bg-card px-3 text-sm">
           # Lieu
         </button>
-        <button type="button" onClick={() => addSigil("&")} className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3 text-sm">
+        <button type="button" onClick={() => addSigil("&")} className="min-h-11 rounded-xl border border-line-strong bg-card px-3 text-sm">
           &amp; Faction
         </button>
       </div>

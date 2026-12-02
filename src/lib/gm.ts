@@ -46,3 +46,56 @@ export async function loadGmContext(supabase: Client, campaignId: string, sessio
   }
   return { players, sessions: allSessions, session, presentIds, entities: entities ?? [] };
 }
+
+export interface BookEntity {
+  id: string;
+  kind: import("./types").EntityKind;
+  name: string;
+  description: string;
+  first_chapter_id: string | null;
+  origin: string;
+  reveal_condition: string;
+  gm_note: string;
+}
+
+const NO_CONTEXT = { origin: "", reveal_condition: "", gm_note: "" };
+
+// Fiches du livre avec origine et conditions. Si la base n'a pas encore
+// reçu la migration « origines », on retombe sur les colonnes d'avant
+// plutôt que d'afficher une page vide.
+export async function loadBookEntities(supabase: Client, campaignId: string, id?: string): Promise<BookEntity[]> {
+  const run = (columns: string) => {
+    const query = supabase.from("book_entities").select(columns).eq("campaign_id", campaignId).order("name");
+    return id ? query.eq("id", id) : query;
+  };
+  const full = await run("id, kind, name, description, first_chapter_id, origin, reveal_condition, gm_note");
+  if (!full.error) return (full.data ?? []) as unknown as BookEntity[];
+  const basic = await run("id, kind, name, description, first_chapter_id");
+  return ((basic.data ?? []) as unknown as BookEntity[]).map((e) => ({ ...e, ...NO_CONTEXT }));
+}
+
+export interface BookSection {
+  id: string;
+  position: number;
+  kind: string;
+  title: string;
+  body: string;
+  page: number | null;
+  origin: string;
+  reveal_condition: string;
+  gm_note: string;
+}
+
+export async function loadBookSections(supabase: Client, chapterId: string): Promise<BookSection[]> {
+  const run = (columns: string) => supabase.from("book_sections").select(columns).eq("chapter_id", chapterId).order("position");
+  const full = await run("id, position, kind, title, body, page, origin, reveal_condition, gm_note");
+  if (!full.error) return (full.data ?? []) as unknown as BookSection[];
+  const basic = await run("id, position, kind, title, body, page");
+  return ((basic.data ?? []) as unknown as BookSection[]).map((s) => ({ ...s, ...NO_CONTEXT }));
+}
+
+// Origine par défaut quand rien n'est renseigné : le chapitre d'apparition.
+export function defaultOrigin(chapters: { id: string; position: number; title: string }[], chapterId: string | null) {
+  const c = chapters.find((ch) => ch.id === chapterId);
+  return c ? `Chapitre ${c.position} · ${c.title}` : "";
+}

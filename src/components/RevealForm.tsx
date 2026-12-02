@@ -15,10 +15,12 @@ interface Props {
   bookEntityId?: string;
   bookSectionId?: string;
   suggestedKind?: EntityKind;
+  /** Fiche du groupe déjà reliée : présélectionnée. */
+  defaultEntityId?: string;
   label?: string;
 }
 
-const field = "min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3";
+const field = "min-h-11 rounded-xl border border-line-strong bg-card px-3";
 
 // Formulaire de révélation, replié par défaut. Sans JavaScript côté client :
 // un <details> et un formulaire envoyé à une action serveur.
@@ -27,12 +29,12 @@ export function RevealForm(props: Props) {
   const fromBook = Boolean(bookText);
   const id = bookSectionId ?? bookEntityId ?? "libre";
   return (
-    <details className="group rounded-xl border border-[#E6D8BF] bg-white">
+    <details className="group rounded-xl border border-line bg-card">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-semibold text-accent">
         {props.label ?? "Révéler…"}
-        <span aria-hidden="true" className="text-[#6E5A50] group-open:rotate-90">›</span>
+        <span aria-hidden="true" className="text-muted group-open:rotate-90">›</span>
       </summary>
-      <form action={reveal.bind(null, campaignId)} className="flex flex-col gap-4 border-t border-[#EFE4D0] p-4">
+      <form action={reveal.bind(null, campaignId)} className="flex flex-col gap-4 border-t border-wash p-4">
         {sessionId && <input type="hidden" name="session_id" value={sessionId} />}
         {bookEntityId && <input type="hidden" name="book_entity_id" value={bookEntityId} />}
         {bookSectionId && <input type="hidden" name="book_section_id" value={bookSectionId} />}
@@ -41,27 +43,27 @@ export function RevealForm(props: Props) {
           <legend className="mb-1 text-sm font-semibold">Révéler à</legend>
           <div className="flex flex-wrap gap-2">
             {players.map((p, i) => (
-              <label key={p.user_id} className="flex min-h-10 items-center gap-2 rounded-full border border-[#D9C9AE] px-3 text-sm has-[:checked]:border-accent has-[:checked]:bg-[#E9EEE4]">
-                <input type="checkbox" name="recipients" value={p.user_id} defaultChecked={presentIds.includes(p.user_id)} className="h-4 w-4 accent-[#7A2E3A]" />
+              <label key={p.user_id} className="flex min-h-10 items-center gap-2 rounded-full border border-line-strong px-3 text-sm has-[:checked]:border-accent has-[:checked]:bg-sage-wash">
+                <input type="checkbox" name="recipients" value={p.user_id} defaultChecked={presentIds.includes(p.user_id)} className="h-4 w-4 accent-accent" />
                 {playerLabel(p, i)}
               </label>
             ))}
           </div>
-          {players.length === 0 && <p className="text-sm text-[#6E5A50]">Aucun joueur n&apos;a encore rejoint la campagne.</p>}
-          <p className="text-xs text-[#6E5A50]">Cochés par défaut : les présents de la session en cours.</p>
+          {players.length === 0 && <p className="text-sm text-muted">Aucun joueur n&apos;a encore rejoint la campagne.</p>}
+          <p className="text-xs text-muted">Cochés par défaut : les présents de la session en cours.</p>
         </fieldset>
 
         {fromBook && (
           <fieldset className="flex flex-col gap-1">
             <legend className="mb-1 text-sm font-semibold">Ce qui est révélé</legend>
             <label className="flex min-h-10 items-center gap-2 text-sm">
-              <input type="radio" name="mode" value="book" className="h-4 w-4 accent-[#7A2E3A]" /> Le texte et le nom du livre
+              <input type="radio" name="mode" value="book" className="h-4 w-4 accent-accent" /> Le texte et le nom du livre
             </label>
             <label className="flex min-h-10 items-center gap-2 text-sm font-semibold">
-              <input type="radio" name="mode" value="own_words" defaultChecked className="h-4 w-4 accent-[#7A2E3A]" /> Avec mes propres mots
+              <input type="radio" name="mode" value="own_words" defaultChecked className="h-4 w-4 accent-accent" /> Avec mes propres mots
             </label>
-            <p className="text-xs text-[#6E5A50]">
-              Avec tes mots, le vrai nom reste caché et Claude ne reliera pas les notes des joueurs à la fiche du livre.
+            <p className="text-xs text-muted">
+              Avec tes mots, le vrai nom reste caché : donne ci-dessous le nom que verront les joueurs. Claude ne reliera pas leurs notes à la fiche du livre.
             </p>
           </fieldset>
         )}
@@ -69,14 +71,14 @@ export function RevealForm(props: Props) {
 
         <div className="flex flex-col gap-1">
           <label htmlFor={`text-${id}`} className="text-sm font-semibold">Ce que les joueurs verront</label>
-          <textarea id={`text-${id}`} name="text" rows={4} required defaultValue={bookText} className="rounded-xl border border-[#D9C9AE] bg-white p-3 leading-relaxed" />
+          <textarea id={`text-${id}`} name="text" rows={4} required defaultValue={bookText} className="rounded-xl border border-line-strong bg-card p-3 leading-relaxed" />
         </div>
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-semibold">Ranger sur la fiche du groupe</legend>
           <label htmlFor={`entity-${id}`} className="sr-only">Fiche existante</label>
-          <select id={`entity-${id}`} name="table_entity_id" defaultValue="" className={field}>
-            <option value="">Nouvelle fiche, ou aucune</option>
+          <select id={`entity-${id}`} name="table_entity_id" defaultValue={props.defaultEntityId ?? ""} className={field}>
+            <option value="">Nouvelle fiche (nom ci-dessous, ou nom du livre)</option>
             {entities.map((e) => (
               <option key={e.id} value={e.id}>
                 {KIND_LABELS[e.kind].one} · {e.name}

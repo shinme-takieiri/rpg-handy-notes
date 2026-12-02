@@ -6,7 +6,7 @@ import type { TableEntity } from "@/lib/types";
 import { createChapter, saveSessionDetails } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 
-const field = "min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-3";
+const field = "min-h-11 rounded-xl border border-line-strong bg-card px-3";
 
 export default async function MjPage({ params, searchParams }: PageProps<"/c/[campaignId]/mj">) {
   const { campaignId } = await params;
@@ -28,22 +28,22 @@ export default async function MjPage({ params, searchParams }: PageProps<"/c/[ca
         <header className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-serif text-3xl font-bold">Espace MJ</h1>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/c/${campaignId}/mj/registre`} className="flex min-h-11 items-center rounded-xl border border-[#D9C9AE] bg-white px-4 text-sm font-semibold">
+            <Link href={`/c/${campaignId}/mj/registre`} className="flex min-h-11 items-center rounded-xl border border-line-strong bg-card px-4 text-sm font-semibold">
               Registre : qui sait quoi
             </Link>
-            <Link href={`/c/${campaignId}/mj/propositions`} className={`flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${blocked ? "bg-[#F6E6D6] text-[#5A3210]" : "border border-[#D9C9AE] bg-white"}`}>
+            <Link href={`/c/${campaignId}/mj/propositions`} className={`flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold ${blocked ? "bg-amber-wash text-amber-deep" : "border border-line-strong bg-card"}`}>
               À vérifier · {blocked ?? 0}
             </Link>
           </div>
         </header>
 
         {ctx.session ? (
-          <section className="flex flex-col gap-3 rounded-xl border border-[#E6D8BF] bg-white p-4">
+          <section className="flex flex-col gap-3 rounded-xl border border-line bg-card p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-semibold">Session {ctx.session.number}</h2>
               <nav aria-label="Choisir la session" className="flex flex-wrap gap-1 text-sm">
                 {ctx.sessions.slice(0, 6).map((s) => (
-                  <Link key={s.id} href={`/c/${campaignId}/mj?session=${s.id}`} aria-current={s.id === ctx.session?.id ? "page" : undefined} className={`flex min-h-9 items-center rounded-lg px-2 ${s.id === ctx.session?.id ? "bg-[#3A2A25] text-white" : "bg-[#EFE4D0]"}`}>
+                  <Link key={s.id} href={`/c/${campaignId}/mj?session=${s.id}`} aria-current={s.id === ctx.session?.id ? "page" : undefined} className={`flex min-h-9 items-center rounded-lg px-2 ${s.id === ctx.session?.id ? "bg-foreground text-background" : "bg-wash"}`}>
                     S{s.number}
                   </Link>
                 ))}
@@ -54,9 +54,9 @@ export default async function MjPage({ params, searchParams }: PageProps<"/c/[ca
                 <legend className="mb-1 text-sm font-semibold">Présents</legend>
                 <div className="flex flex-wrap gap-2">
                   {ctx.players.map((p, i) => (
-                    <label key={p.user_id} className="flex min-h-10 items-center gap-2 rounded-full border border-[#D9C9AE] px-3 text-sm has-[:checked]:border-accent has-[:checked]:bg-[#E9EEE4]">
+                    <label key={p.user_id} className="flex min-h-10 items-center gap-2 rounded-full border border-line-strong px-3 text-sm has-[:checked]:border-accent has-[:checked]:bg-sage-wash">
                       <input type="hidden" name="players" value={p.user_id} />
-                      <input type="checkbox" name="present" value={p.user_id} defaultChecked={ctx.presentIds.includes(p.user_id)} className="h-4 w-4 accent-[#7A2E3A]" />
+                      <input type="checkbox" name="present" value={p.user_id} defaultChecked={ctx.presentIds.includes(p.user_id)} className="h-4 w-4 accent-accent" />
                       {playerLabel(p, i)}
                     </label>
                   ))}
@@ -66,19 +66,19 @@ export default async function MjPage({ params, searchParams }: PageProps<"/c/[ca
                 <legend className="mb-1 text-sm font-semibold">Chapitres joués pendant cette session</legend>
                 <div className="flex flex-wrap gap-2">
                   {(chapters ?? []).map((c) => (
-                    <label key={c.id} className="flex min-h-10 items-center gap-2 rounded-full border border-[#D9C9AE] px-3 text-sm has-[:checked]:border-accent has-[:checked]:bg-[#E9EEE4]">
-                      <input type="checkbox" name="chapters" value={c.id} defaultChecked={covered.has(c.id)} className="h-4 w-4 accent-[#7A2E3A]" />
+                    <label key={c.id} className="flex min-h-10 items-center gap-2 rounded-full border border-line-strong px-3 text-sm has-[:checked]:border-accent has-[:checked]:bg-sage-wash">
+                      <input type="checkbox" name="chapters" value={c.id} defaultChecked={covered.has(c.id)} className="h-4 w-4 accent-accent" />
                       Ch. {c.position}
                     </label>
                   ))}
                 </div>
-                <p className="text-xs text-[#6E5A50]">Un chapitre n&apos;apparaît chez les joueurs qu&apos;une fois coché pour une session.</p>
+                <p className="text-xs text-muted">Un chapitre n&apos;apparaît chez les joueurs qu&apos;une fois coché pour une session.</p>
               </fieldset>
               <SubmitButton className="min-h-11 self-start rounded-xl bg-accent px-4 font-semibold text-white">Enregistrer</SubmitButton>
             </form>
           </section>
         ) : (
-          <p className="text-[#4A3A33]">Ouvre une première session depuis l&apos;onglet Sessions.</p>
+          <p className="text-ink-soft">Ouvre une première session depuis l&apos;onglet Sessions.</p>
         )}
 
         <section className="flex flex-col gap-3">
@@ -98,10 +98,10 @@ export default async function MjPage({ params, searchParams }: PageProps<"/c/[ca
           <ul className="flex flex-col gap-2">
             {(chapters ?? []).map((c) => (
               <li key={c.id}>
-                <Link href={`/c/${campaignId}/mj/chapitre/${c.id}${ctx.session ? `?session=${ctx.session.id}` : ""}`} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-[#E6D8BF] bg-white px-4">
+                <Link href={`/c/${campaignId}/mj/chapitre/${c.id}${ctx.session ? `?session=${ctx.session.id}` : ""}`} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-line bg-card px-4 lift">
                   <span>
                     <span className="font-semibold">Ch. {c.position} · {c.title}</span>
-                    {c.part && <span className="block text-sm text-[#6E5A50]">{c.part}</span>}
+                    {c.part && <span className="block text-sm text-muted">{c.part}</span>}
                   </span>
                   {covered.has(c.id) && <span className="text-sm font-semibold text-accent">en cours</span>}
                 </Link>
@@ -115,9 +115,9 @@ export default async function MjPage({ params, searchParams }: PageProps<"/c/[ca
             <input id="ch-title" name="title" required placeholder="Titre du chapitre" className={`${field} min-w-0 flex-1`} />
             <label htmlFor="ch-part" className="sr-only">Partie</label>
             <input id="ch-part" name="part" placeholder="Partie (facultatif)" className={`${field} min-w-0 flex-1`} />
-            <SubmitButton className="min-h-11 rounded-xl border border-[#D9C9AE] bg-white px-4 text-sm font-semibold">Ajouter</SubmitButton>
+            <SubmitButton className="min-h-11 rounded-xl border border-line-strong bg-card px-4 text-sm font-semibold">Ajouter</SubmitButton>
           </form>
-          <p className="text-xs text-[#6E5A50]">L&apos;import de la campagne remplira chapitres, sections et fiches du livre automatiquement.</p>
+          <p className="text-xs text-muted">L&apos;import de la campagne remplira chapitres, sections et fiches du livre automatiquement.</p>
         </section>
       </main>
       <CampaignNav campaignId={campaignId} current="/mj" />

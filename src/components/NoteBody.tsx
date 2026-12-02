@@ -11,10 +11,10 @@ export function NoteBody({ text }: { text: string }) {
         key={m.start}
         className={
           m.kind === "npc"
-            ? "rounded bg-[#DCE5D6] px-1 font-medium text-[#4F6247]"
+            ? "rounded bg-sage-wash px-1 font-medium text-sage"
             : m.kind === "faction"
-              ? "rounded bg-[#EFE0E2] px-1 font-medium text-[#7A2E3A]"
-              : "rounded bg-[#F6E6D6] px-1 font-medium text-[#8A4B12]"
+              ? "rounded bg-accent-wash px-1 font-medium text-accent"
+              : "rounded bg-amber-wash px-1 font-medium text-amber"
         }
       >
         {m.name}
@@ -23,5 +23,5 @@ export function NoteBody({ text }: { text: string }) {
     cursor = m.end;
   }
   if (cursor < text.length) parts.push(text.slice(cursor));
-  return <p className="whitespace-pre-wrap leading-relaxed">{parts}</p>;
+  return <p className="font-read whitespace-pre-wrap">{parts}</p>;
 }
